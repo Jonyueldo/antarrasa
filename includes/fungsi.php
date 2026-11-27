@@ -143,6 +143,20 @@ function pesan_blokir(array $u): ?string
     return $menit > 0 ? sprintf('Akun Anda disuspend. Sisa waktu: %d jam %d menit.', intdiv($menit, 60), $menit % 60) : null;
 }
 
+const LABEL_PERAN = ['pelanggan' => 'Pelanggan', 'merchant' => 'Merchant', 'driver' => 'Driver', 'admin' => 'Admin'];
+
+// Halaman awal tiap peran setelah masuk.
+function beranda_peran(string $peran): string
+{
+    return ['admin' => 'admin.php', 'merchant' => 'merchant.php', 'driver' => 'riwayat.php'][$peran] ?? 'index.php';
+}
+
+// Halaman login khusus peran; peran tidak dikenal => halaman pilihan peran.
+function halaman_login(?string $peran = null): string
+{
+    return isset(LABEL_PERAN[$peran]) ? "login_$peran.php" : 'login.php';
+}
+
 function masuk_sesi(array $u): void
 {
     session_regenerate_id(true);
@@ -161,7 +175,8 @@ function wajib_login(mysqli $conn, string ...$peran): array
     $u = $sesi ? cari_pengguna($conn, false, $sesi['id']) : null;
     if (!$u || pesan_blokir($u)) {
         unset($_SESSION['pengguna']);
-        alihkan('login.php');
+        // Tepat satu peran disyaratkan => langsung ke halaman login peran itu.
+        alihkan(halaman_login(count($peran) === 1 ? $peran[0] : null));
     }
     if ($peran && !in_array($u['peran'], $peran, true)) {
         alihkan('index.php');
