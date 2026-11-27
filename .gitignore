@@ -1,0 +1,5 @@
+# Kredensial lokal (salin dari config/database.example.php)
+config/database.php
+# Gambar unggahan pengguna
+uploads/menu/*
+!uploads/menu/.htaccess
