@@ -1,50 +1,25 @@
 <?php
 declare(strict_types=1);
 
-// Merchant: ajukan tambah/ubah/hapus menu (perlu persetujuan admin) dan ubah stok langsung.
+// Merchant: ajukan tambah/ubah/hapus menu (perlu persetujuan admin) dan ubah stok langsung (boundary proses 2.0).
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/proses/semua.php';
 mulai_sesi();
 $saya = wajib_login($conn, 'merchant');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     cek_csrf();
-    $aksi = (string) ($_POST['aksi'] ?? '');
-    $id = (int) ($_POST['id_menu'] ?? 0);
-    $menu = ambil_satu($conn, 'SELECT * FROM menu WHERE id_menu = ? AND id_merchant = ?', 'ii', [$id, $saya['id']]);
-    // Menu yang belum pernah tayang boleh diubah/dihapus langsung tanpa persetujuan.
-    $belum_tayang = $menu && in_array($menu['status_moderasi'], ['menunggu_tambah', 'ditolak'], true);
-
-    if ($aksi === 'simpan') {
-        $nama = trim((string) ($_POST['nama_menu'] ?? ''));
-        $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
-        $harga = (float) ($_POST['harga'] ?? 0);
-        $gambar = unggah_gambar($_FILES['gambar'] ?? []);
-        if ($nama === '' || $harga <= 0 || $gambar === false) {
-            flash('Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB.', 'danger');
-            alihkan('merchant.php' . ($id ? "?edit=$id" : ''));
-        }
-        if ($id === 0) {
-            eksekusi($conn, 'INSERT INTO menu (id_merchant, nama_menu, deskripsi, harga, gambar) VALUES (?, ?, ?, ?, ?)', 'issds', [$saya['id'], $nama, $deskripsi, $harga, $gambar]);
-        } elseif ($belum_tayang) {
-            eksekusi($conn, "UPDATE menu SET nama_menu = ?, deskripsi = ?, harga = ?, gambar = COALESCE(?, gambar), status_moderasi = 'menunggu_tambah' WHERE id_menu = ?", 'ssdsi', [$nama, $deskripsi, $harga, $gambar, $id]);
-        } elseif ($menu) {
-            $usulan = json_encode(['nama_menu' => $nama, 'deskripsi' => $deskripsi, 'harga' => $harga, 'gambar' => $gambar ?? $menu['gambar']]);
-            eksekusi($conn, "UPDATE menu SET status_moderasi = 'menunggu_ubah', data_usulan_json = ? WHERE id_menu = ?", 'si', [$usulan, $id]);
-        }
-        flash('Pengajuan menu dikirim dan menunggu persetujuan admin.');
-    } elseif ($aksi === 'hapus' && $menu) {
-        $belum_tayang
-            ? eksekusi($conn, 'DELETE FROM menu WHERE id_menu = ?', 'i', [$id])
-            : eksekusi($conn, "UPDATE menu SET status_moderasi = 'menunggu_hapus', data_usulan_json = NULL WHERE id_menu = ?", 'i', [$id]);
-        flash($belum_tayang ? 'Menu dihapus.' : 'Pengajuan hapus menu dikirim ke admin.');
-    } elseif ($aksi === 'stok' && $menu) {
-        eksekusi($conn, "UPDATE menu SET status_stok = IF(status_stok = 'tersedia', 'habis', 'tersedia') WHERE id_menu = ?", 'i', [$id]);
-        flash('Status stok diperbarui.');
-    }
-    alihkan('merchant.php');
+    $data = [
+        'id_menu'   => $_POST['id_menu'] ?? 0,
+        'nama_menu' => $_POST['nama_menu'] ?? '',
+        'deskripsi' => $_POST['deskripsi'] ?? '',
+        'harga'     => $_POST['harga'] ?? 0,
+        'gambar'    => $_FILES['gambar'] ?? [],
+    ];
+    terapkan_hasil(kelola_menu($conn, $saya, (string) ($_POST['aksi'] ?? ''), $data), 'merchant.php');
 }
 
-$daftar_menu = ambil_semua($conn, 'SELECT * FROM menu WHERE id_merchant = ? ORDER BY id_menu DESC', 'i', [$saya['id']]);
+$daftar_menu = ambil_menu_merchant($conn, $saya['id']);
 $edit = null;
 foreach ($daftar_menu as $m) {
     if ((int) $m['id_menu'] === (int) ($_GET['edit'] ?? 0)) {

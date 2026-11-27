@@ -1,32 +1,18 @@
 <?php
 declare(strict_types=1);
 
-// Katalog menu + tambah ke keranjang (pelanggan).
+// Katalog menu (proses 2.0) + tambah ke keranjang (proses 3.0, pelanggan).
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/proses/semua.php';
 mulai_sesi();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     cek_csrf();
-    wajib_login($conn, 'pelanggan');
-    $id = (int) ($_POST['id_menu'] ?? 0);
-    $jumlah = max(1, min(50, (int) ($_POST['jumlah'] ?? 1)));
-    $menu = ambil_satu($conn, 'SELECT nama_menu, id_merchant FROM menu WHERE id_menu = ? AND status_stok = \'tersedia\' AND ' . MENU_TAMPIL, 'i', [$id]);
-    $merchant_keranjang = empty($_SESSION['keranjang']) ? null : ($_SESSION['merchant_keranjang'] ?? null);
-
-    if (!$menu) {
-        flash('Menu tidak tersedia.', 'danger');
-    } elseif ($merchant_keranjang !== null && $merchant_keranjang !== (int) $menu['id_merchant']) {
-        flash('Keranjang hanya boleh berisi menu dari satu merchant. Selesaikan atau kosongkan keranjang dulu.', 'warning');
-    } else {
-        $_SESSION['merchant_keranjang'] = (int) $menu['id_merchant'];
-        $_SESSION['keranjang'][$id] = min(50, ($_SESSION['keranjang'][$id] ?? 0) + $jumlah);
-        flash($menu['nama_menu'] . ' ditambahkan ke keranjang.');
-    }
-    alihkan('index.php');
+    $saya = wajib_login($conn, 'pelanggan');
+    terapkan_hasil(kelola_pesanan($conn, $saya, 'tambah', ['id_menu' => $_POST['id_menu'] ?? 0, 'jumlah' => $_POST['jumlah'] ?? 1]), 'index.php');
 }
 
-$daftar_menu = ambil_semua($conn, 'SELECT m.*, p.nama AS nama_merchant FROM menu m JOIN pengguna p ON p.id_pengguna = m.id_merchant
-    WHERE ' . MENU_TAMPIL . " AND p.status_akun <> 'ban_permanen' ORDER BY p.nama, m.nama_menu");
+$daftar_menu = ambil_katalog($conn);
 $bisa_pesan = (pengguna_login()['peran'] ?? '') === 'pelanggan';
 $judul = 'Katalog';
 require __DIR__ . '/includes/header.php';

@@ -1,70 +1,25 @@
 <?php
 declare(strict_types=1);
 
-// Admin: moderasi menu, verifikasi laporan (suspend/ban), dan daftar akun (aktifkan kembali/hapus).
+// Admin: moderasi menu (proses 2.0), verifikasi laporan & sanksi serta daftar akun (proses 6.0).
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/proses/semua.php';
 mulai_sesi();
 $saya = wajib_login($conn, 'admin');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     cek_csrf();
     $aksi = (string) ($_POST['aksi'] ?? '');
-
-    if ($aksi === 'setujui' || $aksi === 'tolak') {
-        $id = (int) ($_POST['id_menu'] ?? 0);
-        $m = ambil_satu($conn, "SELECT * FROM menu WHERE id_menu = ? AND status_moderasi LIKE 'menunggu%'", 'i', [$id]);
-        $jenis = $m['status_moderasi'] ?? '';
-        if ($aksi === 'setujui' && $jenis === 'menunggu_hapus') {
-            eksekusi($conn, 'DELETE FROM menu WHERE id_menu = ?', 'i', [$id]);
-        } elseif ($aksi === 'setujui' && $jenis === 'menunggu_ubah') {
-            $u = json_decode((string) $m['data_usulan_json'], true);
-            eksekusi($conn, "UPDATE menu SET nama_menu = ?, deskripsi = ?, harga = ?, gambar = ?, status_moderasi = 'disetujui', data_usulan_json = NULL WHERE id_menu = ?",
-                'ssdsi', [$u['nama_menu'], $u['deskripsi'], $u['harga'], $u['gambar'], $id]);
-        } elseif ($m) {
-            // Tolak tambah => ditolak; tolak ubah/hapus => kembali ke versi yang sudah disetujui.
-            $status = ($aksi === 'tolak' && $jenis === 'menunggu_tambah') ? 'ditolak' : 'disetujui';
-            eksekusi($conn, 'UPDATE menu SET status_moderasi = ?, data_usulan_json = NULL WHERE id_menu = ?', 'si', [$status, $id]);
-        }
-        flash($m ? 'Pengajuan menu ' . ($aksi === 'setujui' ? 'disetujui.' : 'ditolak.') : 'Pengajuan tidak ditemukan.', $m ? 'success' : 'danger');
-    } elseif (in_array($aksi, ['suspend', 'ban', 'tolak_laporan'], true)) {
-        // Verifikasi laporan: satu-satunya tempat menjatuhkan suspend/ban. Terlapor diambil dari laporan, bukan dari form.
-        $id_laporan = (int) ($_POST['id_laporan'] ?? 0);
-        $l = ambil_satu($conn, "SELECT l.id_terlapor, p.peran FROM laporan l JOIN pengguna p ON p.id_pengguna = l.id_terlapor
-            WHERE l.id_laporan = ? AND l.status_laporan = 'menunggu'", 'i', [$id_laporan]);
-        // Akun admin tidak bisa disanksi; laporan terhadapnya hanya bisa ditolak.
-        $ok = $l !== null && ($aksi === 'tolak_laporan' || $l['peran'] !== 'admin');
-        if ($ok) {
-            mysqli_begin_transaction($conn);
-            if ($aksi !== 'tolak_laporan') {
-                $ok = ($aksi === 'suspend'
-                    ? eksekusi($conn, "UPDATE pengguna SET status_akun = 'suspend_sementara', suspend_sampai = NOW() + INTERVAL ? HOUR WHERE id_pengguna = ?",
-                        'ii', [max(1, min(8760, (int) ($_POST['jam'] ?? 1))), $l['id_terlapor']])
-                    : eksekusi($conn, "UPDATE pengguna SET status_akun = 'ban_permanen', suspend_sampai = NULL WHERE id_pengguna = ?", 'i', [$l['id_terlapor']])) >= 0;
-            }
-            $ok = $ok && eksekusi($conn, 'UPDATE laporan SET status_laporan = ? WHERE id_laporan = ?', 'si',
-                [$aksi === 'tolak_laporan' ? 'ditolak' : 'diverifikasi', $id_laporan]) > 0;
-            $ok ? mysqli_commit($conn) : mysqli_rollback($conn);
-        }
-        $pesan = ['suspend' => 'Laporan disetujui, akun terlapor disuspend.', 'ban' => 'Laporan disetujui, akun terlapor diban permanen.', 'tolak_laporan' => 'Laporan ditolak.'];
-        flash($ok ? $pesan[$aksi] : 'Laporan tidak ditemukan atau sudah diproses.', $ok ? 'success' : 'danger');
-    } elseif ($aksi === 'pulihkan' || $aksi === 'hapus') {
-        // Daftar akun: hanya cabut sanksi atau hapus; akun admin selalu dikunci.
-        $syarat = " WHERE id_pengguna = ? AND peran <> 'admin'";
-        $n = $aksi === 'pulihkan'
-            ? eksekusi($conn, "UPDATE pengguna SET status_akun = 'aktif', suspend_sampai = NULL" . $syarat, 'i', [(int) ($_POST['id_pengguna'] ?? 0)])
-            : eksekusi($conn, 'DELETE FROM pengguna' . $syarat, 'i', [(int) ($_POST['id_pengguna'] ?? 0)]);
-        flash($n > 0 ? ($aksi === 'hapus' ? 'Akun dihapus.' : 'Akun diaktifkan kembali.') : 'Tindakan gagal atau tidak ada perubahan.', $n > 0 ? 'success' : 'danger');
-    }
-    alihkan('admin.php');
+    $hasil = in_array($aksi, ['setujui', 'tolak'], true)
+        ? kelola_menu($conn, $saya, $aksi, ['id_menu' => $_POST['id_menu'] ?? 0])
+        : kelola_laporan($conn, $saya, $aksi, ['id_laporan' => $_POST['id_laporan'] ?? 0, 'jam' => $_POST['jam'] ?? 1, 'id_pengguna' => $_POST['id_pengguna'] ?? 0]);
+    terapkan_hasil($hasil, 'admin.php');
 }
 
-$pengajuan = ambil_semua($conn, "SELECT m.*, p.nama AS nama_merchant FROM menu m JOIN pengguna p ON p.id_pengguna = m.id_merchant
-    WHERE m.status_moderasi LIKE 'menunggu%' ORDER BY m.id_menu");
-$akun = ambil_semua($conn, 'SELECT *, GREATEST(COALESCE(TIMESTAMPDIFF(SECOND, NOW(), suspend_sampai), 0), 0) AS sisa_detik FROM pengguna ORDER BY peran, nama');
+$pengajuan = ambil_pengajuan_menu($conn);
+$akun = ambil_daftar_akun($conn);
 $statistik = array_count_values(array_column($akun, 'peran'));
-$laporan = ambil_semua($conn, "SELECT l.*, a.nama AS nama_pelapor, b.nama AS nama_terlapor, b.peran AS peran_terlapor FROM laporan l
-    JOIN pengguna a ON a.id_pengguna = l.id_pelapor JOIN pengguna b ON b.id_pengguna = l.id_terlapor
-    WHERE l.status_laporan = 'menunggu' ORDER BY l.id_laporan");
+$laporan = ambil_laporan_menunggu($conn);
 
 $judul = 'Admin';
 require __DIR__ . '/includes/header.php';
@@ -165,7 +120,7 @@ require __DIR__ . '/includes/header.php';
                             <?php if ($a['status_akun'] === 'ban_permanen' || $a['sisa_detik'] > 0): ?>
                                 <button class="btn btn-sm btn-outline-success" name="aksi" value="pulihkan">Aktifkan Kembali</button>
                             <?php endif; ?>
-                            <button class="btn btn-sm btn-outline-danger" name="aksi" value="hapus" onclick="return confirm('Hapus akun ini?')">Hapus Akun</button>
+                            <button class="btn btn-sm btn-outline-danger" name="aksi" value="hapus_akun" onclick="return confirm('Hapus akun ini?')">Hapus Akun</button>
                         </form>
                     <?php endif; ?>
                 </td>

@@ -1,32 +1,20 @@
 <?php
 declare(strict_types=1);
 
-// Pelaporan akun oleh pelanggan, merchant, dan driver.
+// Pelaporan akun oleh pelanggan, merchant, dan driver (boundary proses 6.0).
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/proses/semua.php';
 mulai_sesi();
 $saya = wajib_login($conn, 'pelanggan', 'merchant', 'driver');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     cek_csrf();
-    $terlapor = (int) ($_POST['id_terlapor'] ?? 0);
-    $id_pesanan = (int) ($_POST['id_pesanan'] ?? 0) ?: null;
-    $alasan = trim((string) ($_POST['alasan'] ?? ''));
-    $sah_terlapor = ambil_satu($conn, "SELECT 1 FROM pengguna WHERE id_pengguna = ? AND id_pengguna <> ? AND peran <> 'admin'", 'ii', [$terlapor, $saya['id']]);
-    // Nomor pesanan (opsional) harus pesanan yang melibatkan pelapor.
-    $sah_pesanan = $id_pesanan === null || ambil_satu($conn, 'SELECT 1 FROM pesanan WHERE id_pesanan = ? AND ? IN (id_pelanggan, id_merchant, id_driver)', 'ii', [$id_pesanan, $saya['id']]);
-
-    if (!$sah_terlapor || !$sah_pesanan || $alasan === '') {
-        flash('Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda.', 'danger');
-    } else {
-        eksekusi($conn, 'INSERT INTO laporan (id_pelapor, id_terlapor, id_pesanan, alasan) VALUES (?, ?, ?, ?)', 'iiis', [$saya['id'], $terlapor, $id_pesanan, $alasan]);
-        flash('Laporan terkirim dan akan ditinjau admin.');
-    }
-    alihkan('laporan.php');
+    $data = ['id_terlapor' => $_POST['id_terlapor'] ?? 0, 'id_pesanan' => $_POST['id_pesanan'] ?? 0, 'alasan' => $_POST['alasan'] ?? ''];
+    terapkan_hasil(kelola_laporan($conn, $saya, 'kirim', $data), 'laporan.php');
 }
 
-$akun = ambil_semua($conn, "SELECT id_pengguna, nama, username, peran FROM pengguna WHERE id_pengguna <> ? AND peran <> 'admin' ORDER BY peran, nama", 'i', [$saya['id']]);
-$laporan_saya = ambil_semua($conn, 'SELECT l.*, p.nama AS nama_terlapor FROM laporan l LEFT JOIN pengguna p ON p.id_pengguna = l.id_terlapor
-    WHERE l.id_pelapor = ? ORDER BY l.id_laporan DESC', 'i', [$saya['id']]);
+$akun = ambil_akun_terlapor($conn, $saya['id']);
+$laporan_saya = ambil_laporan_saya($conn, $saya['id']);
 $judul = 'Lapor Akun';
 require __DIR__ . '/includes/header.php';
 ?>

@@ -56,6 +56,21 @@ function flash(?string $pesan = null, string $tipe = 'success'): ?array
     return $f;
 }
 
+// Aliran data keluar prosedur proses: pesan + tipe alert (+ tujuan redirect opsional).
+function hasil(string $pesan, string $tipe = 'success', ?string $ke = null): array
+{
+    return ['pesan' => $pesan, 'tipe' => $tipe, 'ke' => $ke];
+}
+
+// Halaman: tampilkan hasil prosedur sebagai flash lalu redirect (pola Post/Redirect/Get).
+function terapkan_hasil(array $hasil, string $ke): never
+{
+    if ($hasil['pesan'] !== '') {
+        flash($hasil['pesan'], $hasil['tipe']);
+    }
+    alihkan($hasil['ke'] ?? $ke);
+}
+
 function token_csrf(): string
 {
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
@@ -204,27 +219,8 @@ function unggah_gambar(array $file): string|false|null
 
 // ---- Keranjang (session: id_menu => jumlah, satu merchant) ----
 
+// Dipakai header untuk badge jumlah; isi & checkout keranjang ada di includes/proses/pesanan.php.
 function jumlah_keranjang(): int
 {
     return array_sum($_SESSION['keranjang'] ?? []);
-}
-
-// Isi keranjang dengan harga terkini dari database: [baris[], total].
-function detail_keranjang(mysqli $conn): array
-{
-    $keranjang = $_SESSION['keranjang'] ?? [];
-    if (!$keranjang) {
-        return [[], 0.0];
-    }
-    $id = array_keys($keranjang);
-    $in = implode(',', array_fill(0, count($id), '?'));
-    $baris = ambil_semua($conn, "SELECT *, (" . MENU_TAMPIL . " AND status_stok = 'tersedia') AS bisa_dipesan
-        FROM menu WHERE id_menu IN ($in)", str_repeat('i', count($id)), $id);
-    $total = 0.0;
-    foreach ($baris as &$b) {
-        $b['jumlah'] = $keranjang[$b['id_menu']];
-        $b['subtotal'] = (float) $b['harga'] * $b['jumlah'];
-        $total += $b['subtotal'];
-    }
-    return [$baris, $total];
 }

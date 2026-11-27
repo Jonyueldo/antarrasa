@@ -1,75 +1,27 @@
 <?php
 declare(strict_types=1);
 
-// Daftar pesanan untuk semua peran + aksi driver bertahap.
+// Daftar pesanan semua peran (proses 3.0), aksi driver (proses 4.0), dan ulasan pelanggan (proses 5.0).
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/proses/semua.php';
 mulai_sesi();
 $saya = wajib_login($conn);
 $peran = $saya['peran'];
 
-// aksi driver => [status asal, status tujuan]
-const ALUR_DRIVER = [
-    'terima'  => ['menunggu_driver', 'menuju_merchant'],
-    'tolak'   => ['menunggu_driver', 'ditolak_driver'],
-    'antar'   => ['menuju_merchant', 'diantar'],
-    'lokasi'  => ['diantar', 'diantar'],
-    'selesai' => ['diantar', 'selesai'],
-];
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     cek_csrf();
     $aksi = (string) ($_POST['aksi'] ?? '');
-    $id = (int) ($_POST['id_pesanan'] ?? 0);
-
-    if ($peran === 'driver' && isset(ALUR_DRIVER[$aksi])) {
-        [$dari, $ke] = ALUR_DRIVER[$aksi];
-        $lat = $lng = $estimasi = null;
-        if ($aksi === 'antar' || $aksi === 'lokasi') {
-            // Koordinat dari GPS browser; jika kosong/tidak valid pakai simulasi sekitar Jakarta.
-            $lat = is_numeric($_POST['lat'] ?? '') && abs((float) $_POST['lat']) <= 90 ? (float) $_POST['lat'] : -6.2 + random_int(0, 2000) / 100000;
-            $lng = is_numeric($_POST['lng'] ?? '') && abs((float) $_POST['lng']) <= 180 ? (float) $_POST['lng'] : 106.81 + random_int(0, 2000) / 100000;
-            $estimasi = $aksi === 'antar' ? random_int(15, 30) : null;
-        }
-        // COALESCE(id_driver, saya) = saya: pesanan baru (belum ada driver) atau milik driver ini.
-        $n = eksekusi($conn, 'UPDATE pesanan SET status_pesanan = ?, id_driver = ?, lat_driver = COALESCE(?, lat_driver),
-            lng_driver = COALESCE(?, lng_driver), estimasi_menit = COALESCE(?, estimasi_menit)
-            WHERE id_pesanan = ? AND status_pesanan = ? AND COALESCE(id_driver, ?) = ?',
-            'siddiisii', [$ke, $saya['id'], $lat, $lng, $estimasi, $id, $dari, $saya['id'], $saya['id']]);
-        flash($n > 0 ? 'Pesanan #' . $id . ': ' . LABEL_STATUS[$ke][0] . '.' : 'Aksi tidak dapat dilakukan (pesanan sudah diambil atau statusnya berubah).', $n > 0 ? 'success' : 'danger');
-    } elseif ($peran === 'pelanggan' && $aksi === 'ulas') {
-        $rating = (int) ($_POST['rating'] ?? 0);
-        $n = $rating >= 1 && $rating <= 5 ? eksekusi($conn, "UPDATE pesanan SET rating = ?, ulasan = ? WHERE id_pesanan = ? AND id_pelanggan = ?
-            AND status_pesanan = 'selesai' AND rating IS NULL", 'isii', [$rating, trim((string) ($_POST['ulasan'] ?? '')), $id, $saya['id']]) : 0;
-        flash($n > 0 ? 'Terima kasih atas ulasan Anda.' : 'Ulasan tidak dapat disimpan.', $n > 0 ? 'success' : 'danger');
-    }
-    alihkan('riwayat.php');
+    $id = $_POST['id_pesanan'] ?? 0;
+    $hasil = match (true) {
+        $peran === 'driver'                       => kelola_pengantaran($conn, $saya, $aksi, ['id_pesanan' => $id, 'lat' => $_POST['lat'] ?? '', 'lng' => $_POST['lng'] ?? '']),
+        $peran === 'pelanggan' && $aksi === 'ulas' => kelola_ulasan($conn, $saya, ['id_pesanan' => $id, 'rating' => $_POST['rating'] ?? 0, 'ulasan' => $_POST['ulasan'] ?? '']),
+        default                                   => hasil(''),
+    };
+    terapkan_hasil($hasil, 'riwayat.php');
 }
 
-// Filter per peran; driver juga melihat pesanan baru yang menunggu driver.
-[$where, $tipe, $param] = match ($peran) {
-    'pelanggan' => ['p.id_pelanggan = ?', 'i', [$saya['id']]],
-    'merchant'  => ['p.id_merchant = ?', 'i', [$saya['id']]],
-    'driver'    => ["p.id_driver = ? OR p.status_pesanan = 'menunggu_driver'", 'i', [$saya['id']]],
-    default     => ['1 = 1', '', []],
-};
-$daftar = ambil_semua($conn, "SELECT p.*, pl.nama AS nama_pelanggan, mc.nama AS nama_merchant, dr.nama AS nama_driver
-    FROM pesanan p
-    LEFT JOIN pengguna pl ON pl.id_pengguna = p.id_pelanggan
-    LEFT JOIN pengguna mc ON mc.id_pengguna = p.id_merchant
-    LEFT JOIN pengguna dr ON dr.id_pengguna = p.id_driver
-    WHERE $where ORDER BY p.status_pesanan = 'selesai', p.id_pesanan DESC", $tipe, $param);
-
-// Satu query untuk semua item pesanan yang tampil.
-$item = [];
-if ($daftar) {
-    $id_pesanan = array_column($daftar, 'id_pesanan');
-    $in = implode(',', array_fill(0, count($id_pesanan), '?'));
-    $baris = ambil_semua($conn, "SELECT d.*, m.nama_menu FROM detail_pesanan d LEFT JOIN menu m ON m.id_menu = d.id_menu
-        WHERE d.id_pesanan IN ($in)", str_repeat('i', count($id_pesanan)), $id_pesanan);
-    foreach ($baris as $b) {
-        $item[$b['id_pesanan']][] = $b;
-    }
-}
+// Driver: daftar tugas (4.0); peran lain: riwayat pesanan (3.0).
+['daftar' => $daftar, 'item' => $item] = $peran === 'driver' ? ambil_daftar_tugas($conn, $saya) : kelola_pesanan($conn, $saya, 'riwayat', []);
 
 // Tombol aksi driver per status.
 $tombol_driver = [
