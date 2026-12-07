@@ -146,3 +146,238 @@ Pencarian `SELECT|INSERT|UPDATE|DELETE|eksekusi(|ambil_semua|ambil_satu|mysqli_|
 2. Masuk dengan akun merchant di `login_driver.php`: pesan peran salah dan tautan ke halaman Merchant harus muncul, dan navbar tetap menampilkan "Masuk".
 3. Masuk di `login_merchant.php` → `merchant.php`.
 4. Ulangi alur lengkap di bagian 4.2 dengan browser, termasuk GPS dan peta pada `riwayat.php`.
+
+---
+
+# Minggu 12 — Proses pesanan merchant & pembatalan
+
+Dua use case baru melengkapi alur pesanan:
+- **UC-17 Proses Pesanan Masuk** (aktor Merchant): merchant menerima atau menolak pesanan baru, lalu menandainya "siap diambil".
+- **UC-18 Batalkan Pesanan** (aktor Pelanggan, «extend» UC-09 Lihat Riwayat Pesanan): pelanggan membatalkan pesanan yang belum diterima merchant.
+
+Paradigma tetap prosedural. Pola boundary → prosedur → `hasil()` dipertahankan, dan semua perubahan status memakai UPDATE bersyarat. `config/database.php` dan `uploads/` tidak diubah.
+
+| Commit | Isi |
+|---|---|
+| `05f29f2` | Tugas 1 — migrasi database (`migrasi_minggu12.sql`, `antarrasa.sql`, `.gitignore`) |
+| `21d576c` | Tugas 2 — alur status di proses 3.0 + `LABEL_STATUS` |
+| `5fa5812` | Tugas 3 — tampilan `riwayat.php`, badge navbar, keterangan checkout |
+
+Sebelum Tugas 1 tidak ada perubahan pada file yang dilacak git, sehingga tidak perlu commit keadaan awal. Berkas di `Claude outputs/` yang belum dilacak dibiarkan.
+
+## M12-1. Daftar file baru / diubah
+
+| File | Status | Fungsi / perubahan |
+|---|---|---|
+| `database/migrasi_minggu12.sql` | baru | Migrasi untuk database yang sudah berisi data: `status_pesanan` menjadi ENUM 9 nilai dengan DEFAULT `'menunggu_merchant'` (semua nilai lama tetap valid), ditambah kolom `alasan_batal VARCHAR(255) NULL` (`ADD COLUMN IF NOT EXISTS`, sehingga aman dijalankan ulang). |
+| `database/backup_sebelum_minggu12.sql` | baru, **tidak di-commit** | Cadangan `antarrasa_db` sebelum migrasi (`mysqldump --result-file`, UTF-8). |
+| `database/antarrasa.sql` | diubah | Instalasi baru langsung memakai ENUM baru dan kolom `alasan_batal`. |
+| `.gitignore` | diubah | + `database/backup_sebelum_minggu12.sql` (berisi data asli). |
+| `includes/proses/pesanan.php` | diubah | Proses 3.0: konstanta `ALUR_MERCHANT` dan `ALUR_PELANGGAN`; cabang aksi baru di `kelola_pesanan()`; fungsi baru `proses_pesanan_merchant()`, `batalkan_pesanan()`, `periksa_alasan()`, `hitung_pesanan_baru()`; `checkout()` menyimpan `menunggu_merchant` dengan pesan sukses baru; urutan `ambil_pesanan_lengkap()` menaruh `menunggu_merchant` paling atas. |
+| `includes/fungsi.php` | diubah | `LABEL_STATUS`: 9 status beserta label dan warna badge. |
+| `riwayat.php` | diubah | Boundary: aksi `terima_pesanan`/`tolak_pesanan`/`siap_diambil`/`batal` diteruskan ke `kelola_pesanan()`. `$tombol_merchant` dan `$tombol_pelanggan` (pola sama dengan `$tombol_driver`). Modal Bootstrap untuk alasan Tolak/Batalkan. Kotak "Alasan: …" untuk semua peran. |
+| `includes/header.php` | diubah | Badge jumlah pesanan baru pada tautan "Pesanan Masuk" milik merchant, diambil dari `hitung_pesanan_baru()` (tanpa SQL di header). |
+| `pesanan.php` | diubah | Keterangan di atas tombol "Pesan Sekarang": pesanan menunggu konfirmasi merchant dan masih bisa dibatalkan. |
+
+## M12-2. Tabel transisi status final
+
+Alur lengkap (bagian driver tidak berubah; driver hanya melihat `menunggu_driver` dan pesanan miliknya):
+
+```
+checkout ──> menunggu_merchant ──terima_pesanan──> diproses ──siap_diambil──> menunggu_driver ──terima──> menuju_merchant ──antar──> diantar ──selesai──> selesai
+                   │ tolak_pesanan (merchant, alasan wajib) ──> ditolak_merchant          └──tolak (driver)──> ditolak_driver
+                   │ batal (pelanggan, alasan wajib)        ──> dibatalkan
+```
+
+| Aksi (`aksi`) | Aktor | Status asal | Status tujuan | Fungsi | Pesan berhasil |
+|---|---|---|---|---|---|
+| `checkout` | Pelanggan | — (INSERT) | `menunggu_merchant` | `checkout()` | "Pesanan dibuat dan menunggu konfirmasi merchant. Anda masih bisa membatalkannya selama merchant belum menerima." |
+| `terima_pesanan` | Merchant | `menunggu_merchant` | `diproses` | `proses_pesanan_merchant()` | "Pesanan #{id} diterima dan sedang diproses." |
+| `tolak_pesanan` | Merchant | `menunggu_merchant` | `ditolak_merchant` (+ `alasan_batal`) | `proses_pesanan_merchant()` | "Pesanan #{id} ditolak." |
+| `siap_diambil` | Merchant | `diproses` | `menunggu_driver` | `proses_pesanan_merchant()` | "Pesanan #{id} siap diambil driver." |
+| `batal` | Pelanggan | `menunggu_merchant` | `dibatalkan` (+ `alasan_batal`) | `batalkan_pesanan()` | "Pesanan #{id} dibatalkan." |
+| `terima` | Driver | `menunggu_driver` | `menuju_merchant` | `kelola_pengantaran()` | "Pesanan #{id}: Driver Menuju Merchant." *(lama)* |
+| `tolak` | Driver | `menunggu_driver` | `ditolak_driver` | `kelola_pengantaran()` | "Pesanan #{id}: Ditolak Driver." *(lama)* |
+| `antar` | Driver | `menuju_merchant` | `diantar` | `kelola_pengantaran()` | "Pesanan #{id}: Sedang Diantar." *(lama)* |
+| `lokasi` | Driver | `diantar` | `diantar` | `kelola_pengantaran()` | "Pesanan #{id}: Sedang Diantar." *(lama)* |
+| `selesai` | Driver | `diantar` | `selesai` | `kelola_pengantaran()` | "Pesanan #{id}: Selesai." *(lama)* |
+
+Pesan gagal (tipe `danger`):
+
+| Kondisi | Pesan | Fungsi |
+|---|---|---|
+| `tolak_pesanan`/`batal`: alasan kosong setelah `trim` (dicek sebelum UPDATE) | "Alasan wajib diisi." | `periksa_alasan()` |
+| `tolak_pesanan`/`batal`: alasan lebih dari 255 karakter (hanya mungkin lewat POST manual karena textarea memakai `maxlength="255"`) | "Alasan maksimal 255 karakter." *(tambahan; prompt hanya menyebut batasnya, tidak menyebut teks pesannya)* | `periksa_alasan()` |
+| UPDATE mengenai 0 baris: klik ganda, status sudah berubah, atau pesanan bukan milik pengguna yang login | "Pesanan sudah diambil atau statusnya berubah." | `proses_pesanan_merchant()`, `batalkan_pesanan()` |
+| Peran tidak sesuai (mis. driver/pelanggan/admin mengirim `terima_pesanan`, merchant mengirim `batal`) | "Aksi tidak diizinkan." | `kelola_pesanan()` |
+
+Syarat UPDATE (seluruhnya prepared statement melalui `eksekusi()`):
+- Merchant: `UPDATE pesanan SET status_pesanan = ?, alasan_batal = COALESCE(?, alasan_batal) WHERE id_pesanan = ? AND id_merchant = <id merchant login> AND status_pesanan = <status asal>`
+- Pelanggan: `UPDATE pesanan SET status_pesanan = ?, alasan_batal = ? WHERE id_pesanan = ? AND id_pelanggan = <id pelanggan login> AND status_pesanan = 'menunggu_merchant'`
+
+Karena merchant menerima dan pelanggan membatalkan dengan syarat status asal yang sama (`menunggu_merchant`), hanya satu dari keduanya yang bisa berhasil bila terjadi balapan. Pihak lainnya menerima pesan "Pesanan sudah diambil atau statusnya berubah."
+
+Label dan badge (`LABEL_STATUS`, kelas ditempel setelah `bg-`):
+
+| Status | Label | Badge |
+|---|---|---|
+| `menunggu_merchant` | Menunggu Konfirmasi Merchant | `warning-subtle text-warning-emphasis border border-warning` (kuning muda, bergaris) |
+| `diproses` | Sedang Disiapkan Merchant | `dark` |
+| `menunggu_driver` | Siap Diambil – Menunggu Driver | `warning text-dark` (warna lama) |
+| `menuju_merchant` | Driver Menuju Merchant | `info text-dark` |
+| `diantar` | Sedang Diantar | `primary` |
+| `selesai` | Selesai | `success` |
+| `ditolak_merchant` | Ditolak Merchant | `danger` |
+| `ditolak_driver` | Ditolak Driver | `secondary` |
+| `dibatalkan` | Dibatalkan | `danger-subtle text-danger-emphasis border border-danger` (merah muda, bergaris) |
+
+## M12-3. Fungsi & konstanta baru / diubah (untuk sequence diagram)
+
+| Signature | Status | Keterangan |
+|---|---|---|
+| `const ALUR_MERCHANT` | baru | `['terima_pesanan' => ['menunggu_merchant', 'diproses'], 'tolak_pesanan' => ['menunggu_merchant', 'ditolak_merchant'], 'siap_diambil' => ['diproses', 'menunggu_driver']]` |
+| `const ALUR_PELANGGAN` | baru | `['batal' => ['menunggu_merchant', 'dibatalkan']]` |
+| `kelola_pesanan(mysqli $conn, array $saya, string $aksi, array $data): array` | diubah | Aksi di `ALUR_MERCHANT` → `proses_pesanan_merchant()` hanya bila peran merchant. `batal` → `batalkan_pesanan()` hanya bila peran pelanggan. Selain itu → "Aksi tidak diizinkan." |
+| `proses_pesanan_merchant(mysqli $conn, array $saya, string $aksi, array $data): array` | baru | `$data`: `id_pesanan`, `alasan` (wajib untuk `tolak_pesanan`). Menjalankan UPDATE bersyarat lalu `hasil()`. |
+| `batalkan_pesanan(mysqli $conn, array $saya, array $data): array` | baru | `$data`: `id_pesanan`, `alasan`. Menjalankan UPDATE bersyarat lalu `hasil()`. |
+| `periksa_alasan(string $alasan): ?array` | baru | `null` = sah; `array` = `hasil()` galat ("Alasan wajib diisi." / "Alasan maksimal 255 karakter."). Menerima alasan yang sudah di-`trim`. |
+| `hitung_pesanan_baru(mysqli $conn, int $id_merchant): int` | baru | `COUNT(*)` pesanan `menunggu_merchant` milik merchant; dipakai `includes/header.php`. |
+| `checkout(mysqli $conn, array $saya, array $data): array` | diubah | INSERT dengan `status_pesanan = 'menunggu_merchant'` secara eksplisit; pesan sukses baru. |
+| `ambil_pesanan_lengkap(mysqli $conn, string $where, string $tipe, array $param): array` | diubah (signature tetap) | `ORDER BY status = 'menunggu_merchant' DESC, status IN ('selesai','ditolak_merchant','dibatalkan'), id_pesanan DESC`. Urutan antar-status lama tidak berubah. |
+| `const LABEL_STATUS` (`fungsi.php`) | diubah | 9 status (tabel di atas). |
+
+Sequence UC-17 (contoh Terima): Merchant → `riwayat.php` (POST `aksi=terima_pesanan`, `id_pesanan`, `csrf`) → `mulai_sesi()` → `wajib_login($conn)` → `cek_csrf()` → `kelola_pesanan($conn, $saya, 'terima_pesanan', ['id_pesanan', 'alasan'])` → `proses_pesanan_merchant()` → `eksekusi()` (UPDATE bersyarat pada tabel `pesanan`) → `hasil()` → `terapkan_hasil()` (flash + redirect `riwayat.php`). Tolak memakai alur yang sama dengan tambahan `periksa_alasan()` sebelum `eksekusi()`.
+
+Sequence UC-18: Pelanggan → `riwayat.php` → (sama) → `kelola_pesanan($conn, $saya, 'batal', …)` → `batalkan_pesanan()` → `periksa_alasan()` → `eksekusi()` → `hasil()` → `terapkan_hasil()`.
+
+## M12-4. Ringkasan struktur untuk class diagram
+
+Tiap file proses dapat digambarkan sebagai satu "class" `«procedural module»` tanpa atribut. Semua fungsinya publik (PHP prosedural tidak memiliki visibilitas).
+
+**`includes/proses/akun.php` — 1.0 Kelola Akun** · konstanta `PILIHAN_PERAN_DAFTAR`
+- `kelola_akun(mysqli $conn, string $aksi, array $data): ?array`
+- `proses_login(mysqli $conn, string $peran_halaman, array $data): ?array`
+- `proses_registrasi(mysqli $conn, array $data): ?array`
+- `alihkan_jika_login(): void`
+
+**`includes/proses/menu.php` — 2.0 Kelola Menu**
+- `kelola_menu(mysqli $conn, array $saya, string $aksi, array $data): array`
+- `simpan_menu(mysqli $conn, array $saya, int $id, ?array $menu, bool $belum_tayang, array $data): array`
+- `moderasi_menu(mysqli $conn, string $aksi, int $id): array`
+- `ambil_katalog(mysqli $conn): array`
+- `ambil_menu_merchant(mysqli $conn, int $id_merchant): array`
+- `ambil_pengajuan_menu(mysqli $conn): array`
+
+**`includes/proses/pesanan.php` — 3.0 Kelola Pesanan** · konstanta `ALUR_MERCHANT`, `ALUR_PELANGGAN` *(baru)*
+- `kelola_pesanan(mysqli $conn, array $saya, string $aksi, array $data): array`
+- `hitung_total_harga(array $baris): array`
+- `detail_keranjang(mysqli $conn): array`
+- `tambah_ke_keranjang(mysqli $conn, array $data): array`
+- `ubah_jumlah_keranjang(array $data): array`
+- `checkout(mysqli $conn, array $saya, array $data): array`
+- `periksa_alasan(string $alasan): ?array` *(baru)*
+- `proses_pesanan_merchant(mysqli $conn, array $saya, string $aksi, array $data): array` *(baru)*
+- `batalkan_pesanan(mysqli $conn, array $saya, array $data): array` *(baru)*
+- `hitung_pesanan_baru(mysqli $conn, int $id_merchant): int` *(baru)*
+- `ambil_riwayat(mysqli $conn, array $saya): array`
+- `ambil_pesanan_lengkap(mysqli $conn, string $where, string $tipe, array $param): array`
+
+**`includes/proses/pengantaran.php` — 4.0 Kelola Pengantaran** · konstanta `ALUR_DRIVER` (tidak berubah)
+- `kelola_pengantaran(mysqli $conn, array $saya, string $aksi, array $data): array`
+- `ambil_daftar_tugas(mysqli $conn, array $saya): array`
+- `buat_koordinat_simulasi(): array`
+- `hitung_estimasi(): int`
+
+**`includes/proses/ulasan.php` — 5.0 Kelola Ulasan**
+- `kelola_ulasan(mysqli $conn, array $saya, array $data): array`
+
+**`includes/proses/laporan.php` — 6.0 Kelola Laporan & Sanksi**
+- `kelola_laporan(mysqli $conn, array $saya, string $aksi, array $data): array`
+- `kirim_laporan(mysqli $conn, array $saya, array $data): array`
+- `verifikasi_laporan(mysqli $conn, string $aksi, int $id_laporan, int $jam): array`
+- `ubah_sanksi(mysqli $conn, int $id_pengguna, string $status, int $jam = 1): int`
+- `ambil_akun_terlapor(mysqli $conn, int $id_pelapor): array`
+- `ambil_laporan_saya(mysqli $conn, int $id_pelapor): array`
+- `ambil_laporan_menunggu(mysqli $conn): array`
+- `ambil_daftar_akun(mysqli $conn): array`
+
+`includes/proses/semua.php` hanya loader (tanpa fungsi). Fungsi bantu bersama tetap berada di `includes/fungsi.php` (`hasil()`, `terapkan_hasil()`, `cek_csrf()`, `kueri()`/`ambil_semua()`/`ambil_satu()`/`eksekusi()`, `wajib_login()`, `badge_status()`, dll.; tidak ada fungsi baru di file ini).
+
+**Tabel database** (diambil dari `information_schema` instalasi baru; skema `antarrasa_db` hasil migrasi identik):
+
+| Tabel | Kolom : tipe |
+|---|---|
+| `pengguna` | `id_pengguna` INT PK AI · `nama` VARCHAR(100) · `username` VARCHAR(50) UNIQUE · `password` VARCHAR(255) · `peran` ENUM('pelanggan','merchant','driver','admin') = 'pelanggan' · `status_akun` ENUM('aktif','suspend_sementara','ban_permanen') = 'aktif' · `suspend_sampai` DATETIME NULL |
+| `menu` | `id_menu` INT PK AI · `id_merchant` INT FK→pengguna · `nama_menu` VARCHAR(100) · `deskripsi` TEXT NULL · `harga` DECIMAL(12,2) · `gambar` VARCHAR(255) NULL · `status_stok` ENUM('tersedia','habis') = 'tersedia' · `status_moderasi` ENUM('menunggu_tambah','menunggu_ubah','menunggu_hapus','disetujui','ditolak') = 'menunggu_tambah' · `data_usulan_json` TEXT NULL |
+| `pesanan` | `id_pesanan` INT PK AI · `id_pelanggan` INT NULL FK · `id_merchant` INT NULL FK · `id_driver` INT NULL FK · `tanggal_pesan` DATETIME = CURRENT_TIMESTAMP · `alamat_antar` TEXT · `total_harga` DECIMAL(12,2) · **`status_pesanan` ENUM('menunggu_merchant','diproses','menunggu_driver','menuju_merchant','diantar','selesai','ditolak_merchant','ditolak_driver','dibatalkan') = 'menunggu_merchant'** · **`alasan_batal` VARCHAR(255) NULL** *(baru)* · `lat_driver` DECIMAL(10,7) NULL · `lng_driver` DECIMAL(10,7) NULL · `estimasi_menit` INT NULL · `rating` TINYINT NULL (CHECK 1–5) · `ulasan` TEXT NULL |
+| `detail_pesanan` | `id_detail` INT PK AI · `id_pesanan` INT FK→pesanan (CASCADE) · `id_menu` INT NULL FK→menu (SET NULL) · `jumlah` INT (CHECK > 0) · `subtotal` DECIMAL(12,2) |
+| `laporan` | `id_laporan` INT PK AI · `id_pelapor` INT FK · `id_terlapor` INT FK · `id_pesanan` INT NULL FK · `alasan` TEXT · `status_laporan` ENUM('menunggu','diverifikasi','ditolak') = 'menunggu' · `tanggal_lapor` DATETIME = CURRENT_TIMESTAMP |
+
+## M12-5. Hasil verifikasi
+
+MySQL XAMPP (MariaDB 10.11.16) dan Apache sedang mati saat pekerjaan dimulai. MySQL dinyalakan sementara (`mysqld --defaults-file=mysql\bin\my.ini --standalone`) dan dimatikan kembali (`mysqladmin -u root shutdown`) setelah selesai. Apache tidak dinyalakan.
+
+| # | Perintah / langkah | Hasil |
+|---|---|---|
+| 1 | `mysqldump.exe -u root --databases antarrasa_db --routines --single-transaction --default-character-set=utf8mb4 --result-file=database/backup_sebelum_minggu12.sql` | Berhasil, 10.390 byte, teks ASCII/UTF-8 (bukan UTF-16), 5 `INSERT INTO`. |
+| 2 | `mysql.exe -u root < database/migrasi_minggu12.sql` (dijalankan **2×**) | Kedua kali berhasil. `SHOW COLUMNS`: ENUM 9 nilai dengan DEFAULT `menunggu_merchant`, `alasan_batal varchar(255) NULL`. 7 pesanan lama (`selesai`, 4 berulasan) utuh. |
+| 3 | Migrasi pada DB sementara dari skema lama (`git show 4594fd7:database/antarrasa.sql`) yang berisi kelima status lama | Kelima nilai lama tetap; INSERT tanpa status → `menunggu_merchant`. DB sementara dihapus. |
+| 4 | `php.exe -l` (PHP 8.5.12) pada `includes/fungsi.php`, `includes/header.php`, `includes/proses/pesanan.php`, `pesanan.php`, `riwayat.php` | Semua **"No syntax errors detected"**. |
+| 5 | Uji end-to-end: DB `antarrasa_uji` dibuat dari `database/antarrasa.sql` baru (sekaligus menguji skema instalasi baru); salinan `git archive HEAD` disajikan lewat `php -S 127.0.0.1:8099`; skrip curl `uji_minggu12.sh` dengan satu cookie jar per pengguna + cek langsung ke DB | **86 lulus, 0 gagal** (rincian di bawah). |
+| 6 | `grep -nE 'SELECT\|INSERT\|UPDATE\|DELETE\|eksekusi(\|ambil_semua\|ambil_satu\|kueri(\|mysqli_\|$_SESSION[' *.php includes/header.php` | Tidak ada hasil, jadi tidak ada SQL di file halaman maupun header. `grep '$_POST' includes/proses/*.php` juga tidak ada hasil. |
+| 7 | `git diff 28f19c2 HEAD \| grep '^+.*(alert(\|confirm()'` | Tidak ada `alert()`/`confirm()` baru. |
+| 8 | Setelah uji: `DROP DATABASE antarrasa_uji`, server PHP dihentikan | `antarrasa_db` tetap 6 pengguna / 7 pesanan, sama seperti sebelum uji. |
+
+Cakupan 86 cek (uji pertama menghasilkan 8 "gagal" karena kesalahan skrip: token CSRF diambil dari halaman yang tidak punya form. Setelah skrip diperbaiki dan dijalankan ulang di DB bersih, semuanya lulus):
+- **Checkout** → "Pesanan dibuat dan menunggu konfirmasi merchant. …"; status DB `menunggu_merchant`; label "Menunggu Konfirmasi Merchant"; tombol "Batalkan Pesanan" dan modal (`required maxlength="255"`) tampil di pelanggan; pesanan **belum** tampil di daftar tugas driver.
+- **Badge navbar**: merchant A = 1 → 2 (pesanan merchant B tidak ikut dihitung), merchant B = 1; turun setelah terima/tolak/batal; = 0 saat tidak ada pesanan baru; tampil juga setelah login ulang.
+- **Terima** → "Pesanan #1 diterima dan sedang diproses.", status `diproses`, label "Sedang Disiapkan Merchant", driver belum melihat pesanan; klik ganda → "Pesanan sudah diambil atau statusnya berubah."; pelanggan batal (POST manual) → pesan yang sama dan status tetap `diproses`; tombol batal hilang.
+- **Siap Diambil** → "Pesanan #1 siap diambil driver.", status `menunggu_driver`, label "Siap Diambil – Menunggu Driver", **pesanan muncul di daftar tugas driver**; lalu alur driver lama: terima → antar (koordinat simulasi) → perbarui lokasi → selesai; ulasan pertama diterima dan ulasan kedua ditolak.
+- **Tolak**: alasan kosong → "Alasan wajib diisi."; alasan berisi spasi saja → "Alasan wajib diisi."; 256 karakter → "Alasan maksimal 255 karakter."; status tetap. Dengan alasan → "Pesanan #2 ditolak.", `ditolak_merchant`, `alasan_batal` tersimpan, "Alasan: …" tampil di pelanggan (HTML di-escape: `&lt;b&gt;`) dan admin; tidak ada tombol batal; tolak ulang ditolak.
+- **Kepemilikan**: merchant A terima/tolak pesanan merchant B → gagal, data pesanan B tidak berubah (`alasan_batal` tetap NULL); pelanggan 2 membatalkan pesanan pelanggan 1 → gagal; `siap_diambil` sebelum diterima → gagal.
+- **Peran**: driver/pelanggan/admin mengirim aksi merchant, merchant mengirim `batal` → "Aksi tidak diizinkan.".
+- **Batal**: tanpa alasan → "Alasan wajib diisi."; dengan alasan → "Pesanan #3 dibatalkan.", status `dibatalkan`, alasan tampil di pelanggan dan merchant B; batal ganda ditolak; merchant menerima setelah dibatalkan (balapan) → "Pesanan sudah diambil atau statusnya berubah.".
+- **Urutan**: pesanan lama berstatus `menunggu_merchant` tampil di atas pesanan lebih baru berstatus `diproses`.
+- **Regresi**: keranjang satu merchant; checkout menu habis → rollback; alamat wajib; login merchant di `login_driver.php` ditolak dengan pesan peran; login per peran; lapor → suspend (sesi driver diputus, login ditolak "Akun Anda disuspend…") → ban (login ditolak "Akun Anda diblokir permanen."); moderasi menu setujui/tolak; CSRF salah → HTTP 400 dan status tidak berubah.
+
+Log PHP (`error_reporting=-1`): tidak ada warning/notice/error dari kode minggu 12. Ada satu **Deprecated lama** (PHP 8.5): `Using null as an array offset` di `halaman_login()` (`includes/fungsi.php`, `isset(LABEL_PERAN[$peran])` dengan `$peran = null`). Pesan ini muncul saat sesi pengguna yang tersuspend diputus di halaman multi-peran. Kode tersebut berasal dari minggu lalu dan tidak diubah karena di luar lingkup tugas ini. Perbaikan satu baris bila diinginkan: `$peran !== null && isset(LABEL_PERAN[$peran])`.
+
+### Belum diuji
+
+- Tampilan visual di browser: modal Bootstrap (buka/tutup, validasi `required` di browser), warna badge, dan tata letak di ponsel. Ini baru diperiksa lewat HTML.
+- Pengujian memakai `php -S`, bukan Apache XAMPP, dan database uji `antarrasa_uji`, bukan `antarrasa_db` (data asli sengaja tidak disentuh; hanya migrasi yang dijalankan ke sana).
+- Balapan yang benar-benar bersamaan (dua request di milidetik yang sama) tidak disimulasikan. Yang diuji adalah urutan berurutan. Kebenarannya bergantung pada UPDATE bersyarat atomik di InnoDB.
+- `ADD COLUMN IF NOT EXISTS` adalah sintaks MariaDB (bawaan XAMPP). Di MySQL Oracle, baris itu perlu dijalankan tanpa `IF NOT EXISTS` (dan hanya sekali).
+
+### Langkah uji manual di XAMPP
+
+1. Nyalakan Apache & MySQL. Migrasi sudah diterapkan ke `antarrasa_db`. Untuk komputer lain jalankan `C:\xampp\mysql\bin\mysql.exe -u root < database\migrasi_minggu12.sql`.
+2. Masuk sebagai pelanggan → tambah menu → Keranjang → "Pesan Sekarang" → pesan "menunggu konfirmasi merchant" dan badge "Menunggu Konfirmasi Merchant".
+3. Di jendela privat, masuk sebagai driver → pesanan belum ada di Tugas Antar.
+4. Masuk sebagai merchant pemilik menu → navbar "Pesanan Masuk [1]" → Terima → Siap Diambil → driver kini melihat pesanan dan menyelesaikannya → pelanggan memberi ulasan.
+5. Buat pesanan baru → merchant klik Tolak → isi alasan berupa spasi saja → "Alasan wajib diisi." → isi alasan → pelanggan melihat "Ditolak Merchant" dan "Alasan: …".
+6. Buat pesanan baru → pelanggan klik "Batalkan Pesanan" → isi alasan → "Dibatalkan".
+7. POST manual (DevTools → salin form, ubah `id_pesanan`) untuk batal setelah diterima dan untuk pesanan merchant lain → "Pesanan sudah diambil atau statusnya berubah.".
+
+## M12-6. Screenshot yang disarankan untuk laporan
+
+Akun di `antarrasa_db` saat ini: admin `admin`, pelanggan `Eldo`/`samm`/`user`, merchant `Gatot`, driver `Jack` (**sedang disuspend**; aktifkan dulu lewat Admin → "Aktifkan Kembali", atau daftarkan driver baru). Kata sandi tidak tercatat di sini.
+
+| # | Screenshot | Akun | Langkah |
+|---|---|---|---|
+| 1 | Keranjang dengan keterangan "menunggu konfirmasi merchant" | Pelanggan (`Eldo`) | Tambah menu Gatot → buka Keranjang. |
+| 2 | Flash sukses checkout + badge "Menunggu Konfirmasi Merchant" + tombol "Batalkan Pesanan" | Pelanggan | Isi alamat → Pesan Sekarang (otomatis ke Pesanan Saya). |
+| 3 | Tugas Antar tanpa pesanan baru tersebut | Driver | Buka Tugas Antar segera setelah langkah 2. |
+| 4 | Navbar merchant dengan badge jumlah + "Pesanan Masuk" (pesanan baru paling atas, tombol Terima/Tolak) | Merchant (`Gatot`) | Login merchant → klik Pesanan Masuk. Buat 2 pesanan dulu agar badge = 2. |
+| 5 | Modal "Tolak Pesanan #…" dengan textarea alasan | Merchant | Klik Tolak. |
+| 6 | Flash "Alasan wajib diisi." | Merchant | Di modal, isi alasan dengan spasi saja → Tolak Pesanan. |
+| 7 | Flash "Pesanan #… ditolak." + badge "Ditolak Merchant" + kotak "Alasan: …" | Merchant, lalu Pelanggan | Tolak dengan alasan; buka Pesanan Saya di pelanggan. |
+| 8 | Flash "Pesanan #… diterima dan sedang diproses." + badge "Sedang Disiapkan Merchant" + tombol "Siap Diambil" | Merchant | Klik Terima pada pesanan lain. |
+| 9 | Flash "Pesanan #… siap diambil driver." + badge "Siap Diambil – Menunggu Driver" | Merchant | Klik Siap Diambil. |
+| 10 | Pesanan muncul di Tugas Antar (tombol Terima/Tolak driver) | Driver | Buka Tugas Antar. |
+| 11 | Pesanan selesai + ulasan | Driver, lalu Pelanggan | Terima → Mulai Antar → Konfirmasi; pelanggan Kirim Ulasan. |
+| 12 | Modal "Batalkan Pesanan #…" | Pelanggan | Buat pesanan baru → klik Batalkan Pesanan. |
+| 13 | Flash "Pesanan #… dibatalkan." + badge "Dibatalkan" + "Alasan: …" | Pelanggan (dan Merchant) | Isi alasan → Batalkan Pesanan. |
+| 14 | Flash "Pesanan sudah diambil atau statusnya berubah." | Pelanggan | Buka Pesanan Saya di dua tab; di tab merchant klik Terima; di tab pelanggan yang lama klik Batalkan. |
+| 15 | Semua Pesanan admin dengan berbagai badge status | Admin | Login admin → Semua Pesanan. |
+| 16 | Struktur tabel `pesanan` setelah migrasi | — | phpMyAdmin → `antarrasa_db` → `pesanan` → Structure (kolom `status_pesanan`, `alasan_batal`). |
