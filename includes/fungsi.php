@@ -6,12 +6,17 @@ declare(strict_types=1);
 // Menu yang tampil di katalog: versi aktifnya sudah disetujui admin.
 const MENU_TAMPIL = "status_moderasi IN ('disetujui', 'menunggu_ubah', 'menunggu_hapus')";
 
+// status => [label, warna badge Bootstrap (ditempel setelah "bg-")], urut sesuai alur pesanan.
 const LABEL_STATUS = [
-    'menunggu_driver' => ['Menunggu Driver', 'warning text-dark'],
-    'menuju_merchant' => ['Driver Menuju Merchant', 'info text-dark'],
-    'diantar'         => ['Sedang Diantar', 'primary'],
-    'selesai'         => ['Selesai', 'success'],
-    'ditolak_driver'  => ['Ditolak Driver', 'secondary'],
+    'menunggu_merchant' => ['Menunggu Konfirmasi Merchant', 'warning-subtle text-warning-emphasis border border-warning'],
+    'diproses'          => ['Sedang Disiapkan Merchant', 'dark'],
+    'menunggu_driver'   => ['Siap Diambil – Menunggu Driver', 'warning text-dark'],
+    'menuju_merchant'   => ['Driver Menuju Merchant', 'info text-dark'],
+    'diantar'           => ['Sedang Diantar', 'primary'],
+    'selesai'           => ['Selesai', 'success'],
+    'ditolak_merchant'  => ['Ditolak Merchant', 'danger'],
+    'ditolak_driver'    => ['Ditolak Driver', 'secondary'],
+    'dibatalkan'        => ['Dibatalkan', 'danger-subtle text-danger-emphasis border border-danger'],
 ];
 
 function e(mixed $nilai): string
