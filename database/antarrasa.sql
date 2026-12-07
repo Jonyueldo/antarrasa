@@ -2,6 +2,7 @@
 -- Aman dijalankan ulang (tidak menghapus data). Akun admin = pengguna pertama yang mendaftar.
 -- Tidak ada data awal: menu dibuat merchant lalu disetujui admin.
 -- Catatan: jangan membuat dump dengan "mysqldump > file.sql" di PowerShell (hasilnya UTF-16).
+-- Database lama (sebelum minggu 12) diperbarui dengan database/migrasi_minggu12.sql, bukan file ini.
 
 CREATE DATABASE IF NOT EXISTS antarrasa_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE antarrasa_db;
@@ -39,7 +40,9 @@ CREATE TABLE IF NOT EXISTS pesanan (
   tanggal_pesan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   alamat_antar TEXT NOT NULL,
   total_harga DECIMAL(12,2) NOT NULL,
-  status_pesanan ENUM('menunggu_driver', 'menuju_merchant', 'diantar', 'selesai', 'ditolak_driver') NOT NULL DEFAULT 'menunggu_driver',
+  status_pesanan ENUM('menunggu_merchant', 'diproses', 'menunggu_driver', 'menuju_merchant', 'diantar', 'selesai',
+    'ditolak_merchant', 'ditolak_driver', 'dibatalkan') NOT NULL DEFAULT 'menunggu_merchant',
+  alasan_batal VARCHAR(255) NULL, -- alasan penolakan merchant / pembatalan pelanggan
   lat_driver DECIMAL(10,7) NULL,
   lng_driver DECIMAL(10,7) NULL,
   estimasi_menit INT NULL,

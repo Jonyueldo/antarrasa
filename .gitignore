@@ -3,3 +3,5 @@ config/database.php
 # Gambar unggahan pengguna
 uploads/menu/*
 !uploads/menu/.htaccess
+# Cadangan database lokal (berisi data asli, tidak di-commit)
+database/backup_sebelum_minggu12.sql
