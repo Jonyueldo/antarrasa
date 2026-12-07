@@ -12,6 +12,12 @@ $nav = match ($p['peran'] ?? null) {
     'admin'     => ['admin.php' => 'Admin', 'riwayat.php' => 'Semua Pesanan', 'index.php' => 'Katalog'],
     default     => ['index.php' => 'Katalog'],
 };
+// Badge angka per tautan: merchant melihat jumlah pesanan baru (proses 3.0). Halaman sudah memuat $conn.
+$badge_nav = [];
+if (($p['peran'] ?? null) === 'merchant' && isset($conn)) {
+    require_once __DIR__ . '/proses/pesanan.php';
+    $badge_nav['riwayat.php'] = hitung_pesanan_baru($conn, (int) $p['id']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -29,7 +35,9 @@ $nav = match ($p['peran'] ?? null) {
         <div class="collapse navbar-collapse" id="menuNav">
             <ul class="navbar-nav me-auto">
                 <?php foreach ($nav as $url => $label): ?>
-                    <li class="nav-item"><a class="nav-link" href="<?= e($url) ?>"><?= e($label) ?></a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= e($url) ?>"><?= e($label) ?><?php if (isset($badge_nav[$url])): ?>
+                        <span class="badge rounded-pill <?= $badge_nav[$url] > 0 ? 'bg-warning text-dark' : 'bg-light text-secondary' ?> ms-1" title="Pesanan menunggu konfirmasi"><?= e($badge_nav[$url]) ?><span class="visually-hidden"> pesanan baru</span></span>
+                    <?php endif; ?></a></li>
                 <?php endforeach; ?>
             </ul>
             <div class="navbar-text">

@@ -51,6 +51,7 @@ require __DIR__ . '/includes/header.php';
         <input type="hidden" name="aksi" value="checkout">
         <label class="form-label" for="alamat">Alamat pengiriman</label>
         <textarea class="form-control mb-3" id="alamat" name="alamat" rows="2" required></textarea>
+        <p class="small text-muted">Setelah dipesan, pesanan menunggu konfirmasi merchant dan masih bisa Anda batalkan sampai merchant menerimanya.</p>
         <button class="btn btn-danger">Pesan Sekarang</button>
     </form>
 <?php endif; ?>
