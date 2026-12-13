@@ -28,9 +28,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="small text-muted mb-2"><?= e($m['nama_merchant']) ?></div>
                     <p class="small flex-grow-1"><?= e($m['deskripsi']) ?></p>
                     <div class="fw-bold text-danger mb-2"><?= e(format_rupiah($m['harga'])) ?></div>
-                    <?php if ($m['status_stok'] !== 'tersedia'): ?>
-                        <span class="badge bg-secondary align-self-start">Habis</span>
-                    <?php elseif ($bisa_pesan): ?>
+                    <?php if ($bisa_pesan): ?>
                         <form method="post" class="d-flex gap-2">
                             <?= input_csrf() ?>
                             <input type="hidden" name="id_menu" value="<?= e($m['id_menu']) ?>">

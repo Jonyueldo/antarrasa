@@ -80,11 +80,11 @@ function moderasi_menu(mysqli $conn, string $aksi, int $id): array
 
 // ---- Aliran data keluar untuk tampilan ----
 
-// Katalog: menu tayang dari merchant yang tidak diban.
+// Katalog: menu tayang yang stoknya tersedia, dari merchant yang tidak diban.
 function ambil_katalog(mysqli $conn): array
 {
     return ambil_semua($conn, 'SELECT m.*, p.nama AS nama_merchant FROM menu m JOIN pengguna p ON p.id_pengguna = m.id_merchant
-        WHERE ' . MENU_TAMPIL . " AND p.status_akun <> 'ban_permanen' ORDER BY p.nama, m.nama_menu");
+        WHERE ' . MENU_TAMPIL . " AND m.status_stok = 'tersedia' AND p.status_akun <> 'ban_permanen' ORDER BY p.nama, m.nama_menu");
 }
 
 function ambil_menu_merchant(mysqli $conn, int $id_merchant): array
