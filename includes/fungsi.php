@@ -174,7 +174,7 @@ function beranda_peran(string $peran): string
 // Halaman login khusus peran; peran tidak dikenal => halaman pilihan peran.
 function halaman_login(?string $peran = null): string
 {
-    return isset(LABEL_PERAN[$peran]) ? "login_$peran.php" : 'login.php';
+    return $peran !== null && isset(LABEL_PERAN[$peran]) ? "login_$peran.php" : 'login.php';
 }
 
 function masuk_sesi(array $u): void
