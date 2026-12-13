@@ -1,0 +1,874 @@
+{
+    "jenis": "black box",
+    "mulai": "2026-12-13 15:31:09",
+    "selesai": "2026-12-13 15:31:39",
+    "commit": "71fa7a9",
+    "lingkungan": {
+        "php": "8.5.12 (Windows, ZTS)",
+        "mariadb": "10.11.16-MariaDB",
+        "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
+        "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
+        "curl": "8.23.0",
+        "waktu": "2026-12-13 15:31:39",
+        "zona": "Asia/Jakarta"
+    },
+    "ringkasan": {
+        "total": 48,
+        "lulus": 46,
+        "gagal": 2
+    },
+    "log_php_server": [],
+    "kasus": [
+        {
+            "id": "BB-01",
+            "uc": "UC-01",
+            "teknik": "EP valid",
+            "skenario": "Daftar pelanggan dengan data sah",
+            "input": "username=pelanggan_tiga, peran=pelanggan, password=abc123 (6 karakter), konfirmasi=abc123",
+            "expected": "Redirect ke index.php; akun tersimpan dengan peran pelanggan",
+            "actual": [
+                "HTTP: 302",
+                "Location: index.php",
+                "peran di DB: pelanggan"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 420.3
+        },
+        {
+            "id": "BB-02",
+            "uc": "UC-01",
+            "teknik": "BVA (min-1)",
+            "skenario": "Username 3 karakter",
+            "input": "username=abc",
+            "expected": "Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah). Tidak ada akun baru.",
+            "catatan": "Teks galat di kode memakai tanda hubung biasa \"4-50\" dan menggabungkan galat nama/peran/username dalam satu pesan.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 50.97
+        },
+        {
+            "id": "BB-03",
+            "uc": "UC-01",
+            "teknik": "BVA (min, maks)",
+            "skenario": "Username tepat 4 karakter dan tepat 50 karakter",
+            "input": "username=abcd; username=uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+            "expected": "Keduanya berhasil (redirect index.php, tersimpan)",
+            "actual": [
+                "4 karakter -> Location: index.php",
+                "4 karakter tersimpan: 1",
+                "50 karakter -> Location: index.php",
+                "50 karakter tersimpan: 1"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 893.33
+        },
+        {
+            "id": "BB-04",
+            "uc": "UC-01",
+            "teknik": "BVA (maks+1)",
+            "skenario": "Username 51 karakter",
+            "input": "username=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+            "expected": "Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+            "catatan": "Teks galat di kode memakai tanda hubung biasa \"4-50\" dan menggabungkan galat nama/peran/username dalam satu pesan.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 75.03
+        },
+        {
+            "id": "BB-05",
+            "uc": "UC-01",
+            "teknik": "EP invalid",
+            "skenario": "Username berisi simbol",
+            "input": "username=user!",
+            "expected": "Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+            "catatan": "Teks galat di kode memakai tanda hubung biasa \"4-50\" dan menggabungkan galat nama/peran/username dalam satu pesan.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 44.5
+        },
+        {
+            "id": "BB-06",
+            "uc": "UC-01",
+            "teknik": "BVA (min-1)",
+            "skenario": "Kata sandi 5 karakter",
+            "input": "username=sandi_pendek, password=abc12, konfirmasi=abc12",
+            "expected": "Kata sandi minimal 6 karakter dan harus sama dengan konfirmasi.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Kata sandi minimal 6 karakter dan harus sama dengan konfirmasi.",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 70.42
+        },
+        {
+            "id": "BB-07",
+            "uc": "UC-01",
+            "teknik": "EP invalid",
+            "skenario": "Konfirmasi kata sandi berbeda",
+            "input": "username=sandi_beda, password=abc123, konfirmasi=abc124",
+            "expected": "Kata sandi minimal 6 karakter dan harus sama dengan konfirmasi.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Kata sandi minimal 6 karakter dan harus sama dengan konfirmasi.",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 60.93
+        },
+        {
+            "id": "BB-08",
+            "uc": "UC-01",
+            "teknik": "EP invalid",
+            "skenario": "Username sudah dipakai",
+            "input": "username=pelanggan_uji",
+            "expected": "Username sudah dipakai.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Username sudah dipakai.",
+                "jumlah pengguna bertambah: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 47.36
+        },
+        {
+            "id": "BB-09",
+            "uc": "UC-01",
+            "teknik": "EP invalid",
+            "skenario": "POST peran=admin (manipulasi form)",
+            "input": "username=calon_admin, peran=admin",
+            "expected": "Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah). Tidak ada admin baru.",
+            "catatan": "Teks galat di kode memakai tanda hubung biasa \"4-50\" dan menggabungkan galat nama/peran/username dalam satu pesan.",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Nama dan peran wajib diisi; username 4-50 karakter (huruf, angka, garis bawah).",
+                "jumlah pengguna bertambah: 0",
+                "jumlah admin: 1"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 64.53
+        },
+        {
+            "id": "BB-10",
+            "uc": "UC-01",
+            "teknik": "Decision table",
+            "skenario": "Akun pertama pada DB kosong otomatis menjadi admin (dari siapkan_uji.php)",
+            "input": "DB antarrasa_uji kosong; daftar admin_uji dengan peran=pelanggan lewat register.php",
+            "expected": "Redirect ke admin.php; peran di DB = admin; akun berikutnya sesuai peran yang dipilih",
+            "actual": [
+                "admin_uji redirect: admin.php",
+                "admin_uji peran DB: admin",
+                "pelanggan_uji (akun ke-2) peran DB: pelanggan",
+                "merchant_uji peran DB: merchant",
+                "driver_uji peran DB: driver",
+                "jumlah admin di DB: 1"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.39
+        },
+        {
+            "id": "BB-11",
+            "uc": "UC-02",
+            "teknik": "EP valid",
+            "skenario": "Login benar di halaman peran yang sesuai (keempat peran)",
+            "input": "pelanggan_uji@login_pelanggan, merchant_uji@login_merchant, driver_uji@login_driver, admin_uji@login_admin (sandi rahasia1)",
+            "expected": "Redirect ke index.php / merchant.php / riwayat.php / admin.php",
+            "actual": [
+                "pelanggan_uji Location: index.php",
+                "pelanggan_uji membuka index.php: 200",
+                "merchant_uji Location: merchant.php",
+                "merchant_uji membuka merchant.php: 200",
+                "driver_uji Location: riwayat.php",
+                "driver_uji membuka riwayat.php: 200",
+                "admin_uji Location: admin.php",
+                "admin_uji membuka admin.php: 200"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 3046.41
+        },
+        {
+            "id": "BB-12",
+            "uc": "UC-02",
+            "teknik": "EP invalid",
+            "skenario": "Kata sandi salah / username tidak terdaftar",
+            "input": "pelanggan_uji + sandi salahsandi; username tidak_ada + rahasia1",
+            "expected": "Username atau kata sandi salah.; tidak ada sesi",
+            "actual": [
+                "sandi salah HTTP: 200",
+                "sandi salah pesan: Username atau kata sandi salah.",
+                "sandi salah sesi (riwayat.php): login.php",
+                "username tidak terdaftar HTTP: 200",
+                "username tidak terdaftar pesan: Username atau kata sandi salah.",
+                "username tidak terdaftar sesi (riwayat.php): login.php"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 539.19
+        },
+        {
+            "id": "BB-13",
+            "uc": "UC-02",
+            "teknik": "Decision table",
+            "skenario": "merchant_uji login lewat login_driver.php",
+            "input": "username=merchant_uji di login_driver.php",
+            "expected": "Akun ini terdaftar sebagai Merchant. Silakan masuk melalui halaman login Merchant.; tidak ada sesi",
+            "actual": [
+                "HTTP: 200",
+                "pesan: Akun ini terdaftar sebagai Merchant. Silakan masuk melalui halaman login Merchant.",
+                "tautan ke login_merchant.php: ya",
+                "sesi (merchant.php): login_merchant.php"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 449.36
+        },
+        {
+            "id": "BB-14",
+            "uc": "UC-03",
+            "teknik": "EP valid",
+            "skenario": "Tambah menu dengan gambar PNG < 2 MB",
+            "input": "nama=Nasi Goreng Uji, harga=15000, gambar PNG 70 byte",
+            "expected": "Pengajuan menu dikirim dan menunggu persetujuan admin. Status menunggu_tambah.",
+            "actual": [
+                "pesan: Pengajuan menu dikirim dan menunggu persetujuan admin.",
+                "status_moderasi: menunggu_tambah",
+                "harga: 15000.00",
+                "berkas gambar tersimpan: uploads/menu/951858bad28ceaf962c8f207.png"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 76.87
+        },
+        {
+            "id": "BB-15",
+            "uc": "UC-03",
+            "teknik": "BVA",
+            "skenario": "Harga 0 dan harga 1",
+            "input": "harga=0 (nama Menu Harga Nol); harga=1 (nama Menu Harga Satu)",
+            "expected": "harga 0 -> Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB. ; harga 1 -> Pengajuan menu dikirim dan menunggu persetujuan admin.",
+            "actual": [
+                "harga 0 pesan: Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB.",
+                "harga 0 tersimpan: 0",
+                "harga 1 pesan: Pengajuan menu dikirim dan menunggu persetujuan admin.",
+                "harga 1 tersimpan: 1.00"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 146.52
+        },
+        {
+            "id": "BB-16",
+            "uc": "UC-03",
+            "teknik": "EP invalid + BVA",
+            "skenario": "Nama kosong; berkas .txt; gambar 2 MB + 1 byte (ditambah batas sah tepat 2 MB)",
+            "input": "nama=\"\"; gambar=bukan_gambar.txt; gambar PNG 2.097.153 byte; gambar PNG 2.097.152 byte",
+            "expected": "Tiga input pertama galat dan tidak ada menu baru; tepat 2 MB berhasil",
+            "actual": [
+                "nama kosong: Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB.",
+                "berkas .txt: Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB.",
+                "PNG 2 MB + 1 byte: Nama wajib diisi, harga harus lebih dari 0, dan gambar harus JPG/PNG/WEBP maksimal 2 MB.",
+                "menu baru: 0",
+                "PNG tepat 2 MB: Pengajuan menu dikirim dan menunggu persetujuan admin."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 2558.12
+        },
+        {
+            "id": "BB-17",
+            "uc": "UC-03",
+            "teknik": "EP valid",
+            "skenario": "Ubah menu yang sudah tayang",
+            "input": "Menu Ubah (Rp 20.000, disetujui) -> nama=Menu Ubah Baru, harga=25000",
+            "expected": "Pengajuan menu dikirim dan menunggu persetujuan admin. Status menunggu_ubah; katalog tetap menampilkan versi lama sampai disetujui",
+            "actual": [
+                "pesan: Pengajuan menu dikirim dan menunggu persetujuan admin.",
+                "status_moderasi: menunggu_ubah",
+                "data aktif (nama, harga): [\"Menu Ubah\",\"20000.00\"]",
+                "usulan nama: Menu Ubah Baru",
+                "katalog memuat \"Menu Ubah\": ya",
+                "katalog memuat \"Menu Ubah Baru\": tidak"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 124.69
+        },
+        {
+            "id": "BB-18",
+            "uc": "UC-03",
+            "teknik": "EP valid",
+            "skenario": "Ubah stok menjadi habis",
+            "input": "Menu Stok (tersedia, disetujui) -> klik tombol stok",
+            "expected": "Status stok diperbarui.; status_stok habis; menu hilang dari katalog",
+            "actual": [
+                "pesan: Status stok diperbarui.",
+                "status_stok: habis",
+                "katalog memuat \"Menu Stok\": ya [diharapkan tidak]"
+            ],
+            "status": "GAGAL",
+            "durasi_ms": 124.2
+        },
+        {
+            "id": "BB-19",
+            "uc": "UC-04",
+            "teknik": "Decision table",
+            "skenario": "Admin: setujui tambah, tolak tambah, setujui ubah, setujui hapus",
+            "input": "Nasi Goreng Uji (menunggu_tambah) setujui; Menu Harga Satu (menunggu_tambah) tolak; Menu Ubah (menunggu_ubah) setujui; Menu Hapus (diajukan hapus) setujui",
+            "expected": "disetujui / ditolak / data usulan diterapkan / menu terhapus",
+            "actual": [
+                "setujui tambah pesan: Pengajuan menu disetujui.",
+                "setujui tambah status: disetujui",
+                "tolak tambah pesan: Pengajuan menu ditolak.",
+                "tolak tambah status: ditolak",
+                "setujui ubah pesan: Pengajuan menu disetujui.",
+                "setujui ubah data: [\"Menu Ubah Baru\",\"25000.00\",\"disetujui\",null]",
+                "katalog memuat \"Menu Ubah Baru\": ya",
+                "merchant ajukan hapus: Pengajuan hapus menu dikirim ke admin.",
+                "status sebelum disetujui: menunggu_hapus",
+                "setujui hapus pesan: Pengajuan menu disetujui.",
+                "baris menu tersisa: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 371.24
+        },
+        {
+            "id": "BB-20",
+            "uc": "UC-05",
+            "teknik": "EP",
+            "skenario": "Katalog hanya menampilkan menu disetujui + tersedia dari merchant yang tidak diban",
+            "input": "Menu Menunggu (menunggu_tambah), Menu Stok (habis), Menu Harga Satu (ditolak), Soto Dua (merchant_dua diban); Ayam Bakar (disetujui, tersedia)",
+            "expected": "Ayam Bakar tampil; menu menunggu_tambah, ditolak, habis, dan menu merchant yang diban tidak tampil",
+            "actual": [
+                "Ayam Bakar (disetujui, tersedia): ya",
+                "Menu Menunggu (menunggu_tambah): tidak",
+                "Menu Harga Satu (ditolak): tidak",
+                "Menu Stok (habis): ya [diharapkan tidak]",
+                "Soto Dua (merchant diban): tidak"
+            ],
+            "status": "GAGAL",
+            "durasi_ms": 150.36
+        },
+        {
+            "id": "BB-21",
+            "uc": "UC-06",
+            "teknik": "BVA",
+            "skenario": "Tambah ke keranjang dengan jumlah 0, 1, 50, 51",
+            "input": "Ayam Bakar, jumlah=0 / 1 / 50 / 51 (keranjang dikosongkan tiap kali)",
+            "expected": "Tersimpan 1, 1, 50, 50",
+            "actual": [
+                "jumlah=0 tersimpan: 1",
+                "jumlah=1 tersimpan: 1",
+                "jumlah=50 tersimpan: 50",
+                "jumlah=51 tersimpan: 50"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 811.75
+        },
+        {
+            "id": "BB-22",
+            "uc": "UC-06",
+            "teknik": "EP invalid",
+            "skenario": "Tambah menu dari merchant kedua",
+            "input": "keranjang: Ayam Bakar (merchant_uji); tambah Soto Dua (merchant_dua)",
+            "expected": "Keranjang hanya boleh berisi menu dari satu merchant.",
+            "actual": [
+                "pesan: Keranjang hanya boleh berisi menu dari satu merchant.",
+                "tipe alert: warning",
+                "isi keranjang: {\"4\":1}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 299.82
+        },
+        {
+            "id": "BB-23",
+            "uc": "UC-07/08",
+            "teknik": "EP valid",
+            "skenario": "Checkout 2 menu",
+            "input": "Ayam Bakar x2 (19000) + Es Teh x1 (3000), alamat=Jl. Uji No. 1",
+            "expected": "Pesanan menunggu_merchant; total_harga 41000; 2 baris detail; redirect riwayat.php",
+            "actual": [
+                "Location: riwayat.php",
+                "pesan: Pesanan dibuat dan menunggu konfirmasi merchant. Anda masih bisa membatalkannya selama merchant belum menerima.",
+                "status: menunggu_merchant",
+                "total_harga: 41000.00",
+                "pelanggan/merchant: [2,4]",
+                "baris detail: 2",
+                "subtotal: [\"3000.00\",\"38000.00\"]",
+                "keranjang sesudah checkout: []"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 315.17
+        },
+        {
+            "id": "BB-24",
+            "uc": "UC-07",
+            "teknik": "EP invalid",
+            "skenario": "Alamat kosong / hanya spasi",
+            "input": "keranjang Es Teh x1; alamat=\"\" ; alamat=\"   \"",
+            "expected": "Alamat wajib diisi.; tidak ada pesanan baru",
+            "actual": [
+                "alamat kosong: Alamat wajib diisi.",
+                "alamat spasi: Alamat wajib diisi.",
+                "pesanan baru: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 251.72
+        },
+        {
+            "id": "BB-25",
+            "uc": "UC-07",
+            "teknik": "Decision table",
+            "skenario": "Menu dibuat habis sesudah masuk keranjang, lalu checkout",
+            "input": "keranjang Es Teh x1; merchant ubah stok Es Teh -> habis; checkout alamat sah",
+            "expected": "Checkout gagal: ada menu yang habis.; tidak ada pesanan/detail baru (rollback)",
+            "actual": [
+                "isi keranjang: {\"5\":1}",
+                "stok Es Teh: habis",
+                "pesan: Checkout gagal: ada menu yang habis.",
+                "pesanan/detail baru: [0,0]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 343.77
+        },
+        {
+            "id": "BB-26",
+            "uc": "UC-17",
+            "teknik": "EP valid",
+            "skenario": "Merchant: Terima lalu Siap Diambil",
+            "input": "merchant_uji: terima_pesanan lalu siap_diambil pada pesanan BB-23",
+            "expected": "diproses -> menunggu_driver; badge navbar berkurang 1",
+            "actual": [
+                "terima pesan: Pesanan #1 diterima dan sedang diproses.",
+                "status: diproses",
+                "badge (1 sebelum): 0",
+                "siap pesan: Pesanan #1 siap diambil driver.",
+                "status: menunggu_driver"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 184.53
+        },
+        {
+            "id": "BB-27",
+            "uc": "UC-17",
+            "teknik": "BVA",
+            "skenario": "Tolak dengan alasan kosong, 256 karakter, 255 karakter",
+            "input": "alasan=\"\"; alasan=\"a\"x256; alasan=\"a\"x255",
+            "expected": "Alasan wajib diisi. / Alasan maksimal 255 karakter. / berhasil ditolak_merchant (alasan 255 tersimpan)",
+            "actual": [
+                "alasan kosong: Alasan wajib diisi.",
+                "alasan 256: Alasan maksimal 255 karakter.",
+                "status setelah 2 galat: menunggu_merchant",
+                "alasan 255: Pesanan #2 ditolak.",
+                "status: ditolak_merchant",
+                "panjang alasan_batal: 255"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 363
+        },
+        {
+            "id": "BB-28",
+            "uc": "UC-17",
+            "teknik": "EP invalid",
+            "skenario": "merchant_dua memproses pesanan milik merchant_uji",
+            "input": "merchant_dua: terima_pesanan pada pesanan baru merchant_uji",
+            "expected": "Pesanan sudah diambil atau statusnya berubah.; status tetap menunggu_merchant",
+            "actual": [
+                "terima oleh merchant_dua: Pesanan sudah diambil atau statusnya berubah.",
+                "tolak oleh merchant_dua: Pesanan sudah diambil atau statusnya berubah.",
+                "status: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 314.67
+        },
+        {
+            "id": "BB-29",
+            "uc": "UC-17",
+            "teknik": "Robustness",
+            "skenario": "Klik Terima dua kali",
+            "input": "merchant_uji: terima_pesanan 2x pada pesanan BB-28",
+            "expected": "Klik pertama berhasil; klik kedua gagal; status tetap diproses",
+            "actual": [
+                "klik 1: Pesanan #3 diterima dan sedang diproses.",
+                "klik 2: Pesanan sudah diambil atau statusnya berubah.",
+                "status: diproses"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 153.35
+        },
+        {
+            "id": "BB-30",
+            "uc": "UC-18",
+            "teknik": "EP valid",
+            "skenario": "Batal dengan alasan saat menunggu_merchant",
+            "input": "pesanan baru; aksi=batal, alasan=Salah pilih menu",
+            "expected": "Pesanan #id dibatalkan.; status dibatalkan + alasan_batal",
+            "actual": [
+                "pesan: Pesanan #4 dibatalkan.",
+                "status & alasan: [\"dibatalkan\",\"Salah pilih menu\"]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 248.94
+        },
+        {
+            "id": "BB-31",
+            "uc": "UC-18",
+            "teknik": "Decision table",
+            "skenario": "Batal sesudah merchant menerima / batal tanpa alasan",
+            "input": "batal pesanan BB-28 (diproses); batal pesanan baru dengan alasan=\"\"",
+            "expected": "Pesanan sudah diambil atau statusnya berubah. / Alasan wajib diisi.",
+            "actual": [
+                "sesudah diterima: Pesanan sudah diambil atau statusnya berubah.",
+                "status pesanan diterima: diproses",
+                "tanpa alasan: Alasan wajib diisi.",
+                "status pesanan baru: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 276.2
+        },
+        {
+            "id": "BB-32",
+            "uc": "UC-09",
+            "teknik": "EP",
+            "skenario": "Riwayat pelanggan, merchant, admin",
+            "input": "pelanggan_dua memesan Soto Dua (merchant_dua); buka riwayat.php sebagai pelanggan_uji, merchant_uji, admin_uji",
+            "expected": "Pelanggan & merchant hanya melihat pesanannya sendiri; admin melihat semua",
+            "actual": [
+                "pelanggan_uji: [1,2,3,4,5]",
+                "merchant_uji: [1,2,3,4,5]",
+                "admin_uji (semua): [1,2,3,4,5,6]",
+                "pesanan #6 milik pelanggan_dua terlihat oleh pelanggan_uji/merchant_uji: tidak",
+                "pelanggan_dua: [6]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 267.02
+        },
+        {
+            "id": "BB-33",
+            "uc": "UC-10",
+            "teknik": "EP valid",
+            "skenario": "Driver: Terima -> Antar (lat/lng sah) -> Lokasi -> Selesai",
+            "input": "pesanan BB-23 (menunggu_driver); antar lat=-6.2 lng=106.8166667; lokasi lat=-6.21 lng=106.82",
+            "expected": "menuju_merchant -> diantar -> diantar (lokasi baru) -> selesai; koordinat tersimpan",
+            "actual": [
+                "terima: Pesanan #1: Driver Menuju Merchant.",
+                "status/driver: [\"menuju_merchant\",6]",
+                "antar: Pesanan #1: Sedang Diantar.",
+                "status, lat, lng: [\"diantar\",\"-6.2000000\",\"106.8166667\"]",
+                "estimasi 15-30: 29",
+                "lokasi: Pesanan #1: Sedang Diantar.",
+                "lat, lng baru: [\"-6.2100000\",\"106.8200000\"]",
+                "selesai: Pesanan #1: Selesai.",
+                "status akhir: selesai"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 239.02
+        },
+        {
+            "id": "BB-34",
+            "uc": "UC-10",
+            "teknik": "BVA",
+            "skenario": "Mulai Antar dengan lat kosong, lat 90 (sah), lat 90.0001 (tidak sah)",
+            "input": "tiga pesanan menuju_merchant; lat=\"\" lng=\"\"; lat=90 lng=106.8; lat=90.0001 lng=106.8",
+            "expected": "kosong/tidak sah -> koordinat simulasi (-6.2..-6.18, 106.81..106.83); 90 disimpan; estimasi 15-30",
+            "actual": [
+                "lat=\"\" status: diantar",
+                "lat=\"\" lat/lng simulasi: [\"-6.1812500\",\"106.8224400\"]",
+                "lat=\"\" estimasi 15-30: 22",
+                "lat=\"90\" status: diantar",
+                "lat=\"90\" lat/lng: [\"90.0000000\",\"106.8000000\"]",
+                "lat=\"90\" estimasi 15-30: 21",
+                "lat=\"90.0001\" status: diantar",
+                "lat=\"90.0001\" lat simulasi, lng tersimpan: [\"-6.1845700\",\"106.8000000\"]",
+                "lat=\"90.0001\" estimasi 15-30: 18"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1340.33
+        },
+        {
+            "id": "BB-35",
+            "uc": "UC-10",
+            "teknik": "Robustness",
+            "skenario": "driver_dua menerima pesanan yang sudah diambil driver_uji",
+            "input": "pesanan menunggu_driver; driver_uji terima; driver_dua terima & antar",
+            "expected": "Gagal (Pesanan sudah diambil atau statusnya berubah.); id_driver tetap driver_uji",
+            "actual": [
+                "driver_uji terima: Pesanan #10: Driver Menuju Merchant.",
+                "driver_dua terima: Pesanan sudah diambil atau statusnya berubah.",
+                "driver_dua antar: Pesanan sudah diambil atau statusnya berubah.",
+                "id_driver/status: [6,\"menuju_merchant\"]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 496.37
+        },
+        {
+            "id": "BB-36",
+            "uc": "UC-10",
+            "teknik": "Concurrency",
+            "skenario": "Dua request \"terima\" dari dua driver dikirim bersamaan (curl_multi), diulang 20 kali",
+            "input": "20 pesanan menunggu_driver; tiap ulangan: driver_uji -> :8099 dan driver_dua -> :8100 (dua proses php -S, docroot & DB sama) dikirim paralel",
+            "expected": "Setiap ulangan tepat 1 berhasil dan 1 gagal; id_driver = pemenang",
+            "catatan": "Dua server dipakai karena php -S di Windows melayani request satu per satu; dengan dua proses, kedua UPDATE benar-benar berjalan bersamaan di MariaDB.",
+            "actual": [
+                "ulangan dengan tepat 1 berhasil: 20",
+                "pemenang driver_uji/driver_dua: 9/11; request tumpang tindih: 20/20"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 8377.41,
+            "rincian": [
+                "#11:driver_uji",
+                "#12:driver_dua",
+                "#13:driver_uji",
+                "#14:driver_uji",
+                "#15:driver_uji",
+                "#16:driver_dua",
+                "#17:driver_dua",
+                "#18:driver_dua",
+                "#19:driver_dua",
+                "#20:driver_uji",
+                "#21:driver_dua",
+                "#22:driver_uji",
+                "#23:driver_dua",
+                "#24:driver_dua",
+                "#25:driver_dua",
+                "#26:driver_uji",
+                "#27:driver_dua",
+                "#28:driver_dua",
+                "#29:driver_uji",
+                "#30:driver_uji"
+            ]
+        },
+        {
+            "id": "BB-37",
+            "uc": "UC-11",
+            "teknik": "EP",
+            "skenario": "Pelanggan membuka riwayat saat pesanan diantar",
+            "input": "pelanggan_uji membuka riwayat.php; pesanan BB-34 (lat kosong) berstatus diantar",
+            "expected": "Kartu pesanan memuat posisi driver (data-lat/data-lng) dan estimasi tiba",
+            "actual": [
+                "kartu pesanan ditemukan: ya",
+                "estimasi: Estimasi tiba ± 22 menit",
+                "posisi peta: data-lat=-6.1812500 data-lng=106.8224400"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 45.04
+        },
+        {
+            "id": "BB-38",
+            "uc": "UC-12",
+            "teknik": "BVA",
+            "skenario": "Rating 0, 6, 1, 5 pada pesanan selesai",
+            "input": "pesanan BB-23 (selesai): rating 0, 6, lalu 1; pesanan BB-34/lat kosong diselesaikan lalu rating 5",
+            "expected": "0 dan 6 -> Ulasan tidak dapat disimpan.; 1 dan 5 -> tersimpan (Terima kasih atas ulasan Anda.)",
+            "actual": [
+                "rating 0: Ulasan tidak dapat disimpan.",
+                "rating 6: Ulasan tidak dapat disimpan.",
+                "rating setelah 0/6: NULL",
+                "rating 1: Terima kasih atas ulasan Anda.",
+                "rating tersimpan: 1",
+                "rating 5 (pesanan lain): Terima kasih atas ulasan Anda.",
+                "rating tersimpan: 5"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 283.16
+        },
+        {
+            "id": "BB-39",
+            "uc": "UC-12",
+            "teknik": "Decision table",
+            "skenario": "Ulasan kedua kalinya; ulasan pada pesanan yang belum selesai",
+            "input": "pesanan BB-23 (sudah diulas) rating 4; pesanan BB-34/lat 90 (diantar) rating 5",
+            "expected": "Keduanya: Ulasan tidak dapat disimpan.; data tidak berubah",
+            "actual": [
+                "ulasan kedua: Ulasan tidak dapat disimpan.",
+                "rating tetap: 1",
+                "belum selesai: Ulasan tidak dapat disimpan.",
+                "rating pesanan diantar: NULL"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 94.67
+        },
+        {
+            "id": "BB-40",
+            "uc": "UC-13",
+            "teknik": "EP valid",
+            "skenario": "Lapor akun dengan alasan",
+            "input": "pelanggan_uji melapor driver_uji, id_pesanan = pesanan BB-23, alasan=Driver terlambat",
+            "expected": "Laporan terkirim.; laporan menunggu",
+            "actual": [
+                "pesan: Laporan terkirim.",
+                "laporan di DB: [\"6\",\"1\",\"menunggu\"]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 56.12
+        },
+        {
+            "id": "BB-41",
+            "uc": "UC-13",
+            "teknik": "EP invalid",
+            "skenario": "Lapor admin, lapor diri sendiri, alasan kosong, nomor pesanan bukan milik pelapor",
+            "input": "terlapor=admin_uji; terlapor=pelanggan_uji (diri sendiri); alasan=\"\"; id_pesanan = pesanan pelanggan_dua",
+            "expected": "Semua: Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda. Tidak ada laporan baru.",
+            "catatan": "Teks galat di kode menggabungkan keempat kondisi dalam satu pesan.",
+            "actual": [
+                "lapor admin: Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda.",
+                "lapor diri sendiri: Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda.",
+                "alasan kosong: Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda.",
+                "pesanan bukan milik pelapor: Pilih akun terlapor, isi alasan, dan pastikan nomor pesanan milik Anda.",
+                "laporan baru: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 244.51
+        },
+        {
+            "id": "BB-42",
+            "uc": "UC-14/15",
+            "teknik": "Decision table",
+            "skenario": "Setujui & Suspend 1 jam",
+            "input": "pelanggan_uji melapor driver_dua (driver_dua sedang login); admin aksi=suspend, jam=1; driver_dua membuka riwayat.php lalu login ulang",
+            "expected": "Terlapor suspend_sementara; sesi aktifnya terputus; login ditolak dengan sisa waktu",
+            "actual": [
+                "driver_dua masih login: 200",
+                "pesan admin: Laporan disetujui, akun terlapor disuspend.",
+                "status_akun: suspend_sementara",
+                "sisa suspend (detik): 3600",
+                "status laporan: diverifikasi",
+                "sesi lama (riwayat.php): login.php",
+                "login ditolak: Akun Anda disuspend. Sisa waktu: 1 jam 0 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 600.02
+        },
+        {
+            "id": "BB-43",
+            "uc": "UC-14/15",
+            "teknik": "Decision table",
+            "skenario": "Setujui & Ban; Tolak laporan; verifikasi laporan yang sudah diproses",
+            "input": "laporan terhadap merchant_dua -> ban; laporan pelanggan_dua terhadap driver_uji -> tolak_laporan; laporan merchant_dua diproses lagi (suspend)",
+            "expected": "ban_permanen / laporan ditolak & akun tetap aktif / Laporan tidak ditemukan atau sudah diproses.",
+            "actual": [
+                "ban pesan: Laporan disetujui, akun terlapor diban permanen.",
+                "status merchant_dua: ban_permanen",
+                "login merchant_dua: Akun Anda diblokir permanen.",
+                "tolak pesan: Laporan ditolak.",
+                "status laporan: ditolak",
+                "status driver_uji: aktif",
+                "proses ulang: Laporan tidak ditemukan atau sudah diproses.",
+                "status merchant_dua tetap: ban_permanen"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 881.36
+        },
+        {
+            "id": "BB-44",
+            "uc": "UC-16",
+            "teknik": "EP",
+            "skenario": "Pulihkan akun; hapus akun non-admin; hapus akun admin",
+            "input": "pulihkan merchant_dua (ban); hapus_akun pelanggan_tiga; hapus_akun admin_uji",
+            "expected": "Akun diaktifkan kembali. dan bisa login / Akun dihapus. / Tindakan gagal atau tidak ada perubahan.",
+            "actual": [
+                "pulihkan pesan: Akun diaktifkan kembali.",
+                "status merchant_dua: aktif",
+                "login merchant_dua: merchant.php",
+                "hapus non-admin pesan: Akun dihapus.",
+                "pelanggan_tiga tersisa: 0",
+                "hapus admin pesan: Tindakan gagal atau tidak ada perubahan.",
+                "admin_uji tersisa: 1"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 695.3
+        },
+        {
+            "id": "BB-45",
+            "uc": "Keamanan",
+            "teknik": "Security",
+            "skenario": "POST tanpa token CSRF / token salah",
+            "input": "laporan.php tanpa csrf; merchant.php aksi=stok csrf=salah; riwayat.php aksi=batal csrf=salah; register.php tanpa csrf",
+            "expected": "HTTP 400 \"Permintaan tidak valid (token CSRF salah).\" dan data tidak berubah",
+            "actual": [
+                "laporan.php tanpa token: [400,\"Permintaan tidak valid (token CSRF salah).\"]",
+                "laporan baru: 0",
+                "merchant.php token salah: 400",
+                "stok Ayam Bakar: tersedia",
+                "riwayat.php token salah: 400",
+                "status pesanan #5: menunggu_merchant",
+                "register.php tanpa token: 400",
+                "pengguna baru: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 152.51
+        },
+        {
+            "id": "BB-46",
+            "uc": "Keamanan",
+            "teknik": "Security",
+            "skenario": "Pelanggan membuka admin.php dan merchant.php",
+            "input": "pelanggan_uji (login) GET admin.php, GET merchant.php",
+            "expected": "Dialihkan (302 ke index.php); konten admin/merchant tidak tampil",
+            "actual": [
+                "admin.php HTTP/Location: [302,\"index.php\"]",
+                "admin.php memuat \"Panel Admin\": tidak",
+                "merchant.php HTTP/Location: [302,\"index.php\"]",
+                "merchant.php memuat \"Menu Saya\": tidak"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 61.28
+        },
+        {
+            "id": "BB-47",
+            "uc": "Keamanan",
+            "teknik": "Security",
+            "skenario": "Nama menu berisi skrip",
+            "input": "nama_menu=<script>alert(1)</script>, harga 5000; dilihat di merchant.php, admin.php, lalu katalog setelah disetujui",
+            "expected": "Tampil ter-escape (&lt;script&gt;) di semua halaman, tidak ada <script>alert(1) mentah",
+            "actual": [
+                "merchant.php ter-escape: ya",
+                "merchant.php skrip mentah: tidak",
+                "admin.php ter-escape: ya",
+                "admin.php skrip mentah: tidak",
+                "katalog ter-escape: ya",
+                "katalog skrip mentah: tidak"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 260.03
+        },
+        {
+            "id": "BB-48",
+            "uc": "Kinerja",
+            "teknik": "Performance",
+            "skenario": "Waktu respons katalog, riwayat, admin (masing-masing 20 permintaan)",
+            "input": "GET index.php (pelanggan_uji), riwayat.php (admin_uji, semua pesanan), admin.php (admin_uji); 20x berurutan",
+            "expected": "Rata-rata dan maksimum dicatat; target < 1000 ms",
+            "actual": [
+                "index.php (pelanggan_uji): rata-rata 36.17 ms, maks 52 ms, min 17.37 ms",
+                "riwayat.php (admin_uji): rata-rata 34.05 ms, maks 63.29 ms, min 16.94 ms",
+                "admin.php (admin_uji): rata-rata 29.61 ms, maks 42.96 ms, min 14.88 ms"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 2279.41,
+            "ukuran": {
+                "index.php": {
+                    "rata_ms": 36.17,
+                    "maks_ms": 52,
+                    "min_ms": 17.37
+                },
+                "riwayat.php": {
+                    "rata_ms": 34.05,
+                    "maks_ms": 63.29,
+                    "min_ms": 16.94
+                },
+                "admin.php": {
+                    "rata_ms": 29.61,
+                    "maks_ms": 42.96,
+                    "min_ms": 14.88
+                }
+            },
+            "jumlah_pesanan_db": 30
+        }
+    ]
+}
