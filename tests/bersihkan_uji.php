@@ -22,9 +22,9 @@ $masih_ada = (int) nilai_sql($conn, "SELECT COUNT(*) FROM information_schema.sch
 echo DB_UJI . ($masih_ada ? ' MASIH ADA' : ' dihapus') . "\n";
 
 usleep(500000); // beri waktu proses server melepas berkas
-hapus_folder(folder_kerja());
-echo 'Folder sementara ' . (is_dir(folder_kerja()) ? 'masih ada' : 'dihapus') . "\n";
-@rmdir(folder_kerja());
+$kerja = folder_kerja();
+hapus_folder($kerja);
+echo "Folder sementara $kerja " . (is_dir($kerja) ? 'MASIH ADA' : 'dihapus') . "\n";
 
 $catatan = baca_json(folder_hasil() . '/baris_asli.json') ?? [];
 $sesudah = hitung_baris_tabel($conn, DB_ASLI);

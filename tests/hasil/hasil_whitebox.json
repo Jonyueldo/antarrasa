@@ -1,0 +1,3226 @@
+{
+    "jenis": "white box",
+    "mulai": "2026-12-13 15:44:56",
+    "selesai": "2026-12-13 15:44:59",
+    "commit": "0eb1d5e",
+    "lingkungan": {
+        "php": "8.5.12 (Windows, ZTS)",
+        "mariadb": "10.11.16-MariaDB",
+        "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
+        "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
+        "curl": "8.23.0",
+        "waktu": "2026-12-13 15:44:59",
+        "zona": "Asia/Jakarta"
+    },
+    "ringkasan": {
+        "total": 63,
+        "lulus": 63,
+        "gagal": 0
+    },
+    "peringatan_php": [],
+    "error_log_kueri": [
+        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot add or update a child row: a foreign key constraint fails (`antarrasa_uji`.`pesanan`, CONSTRAINT `fk_pesanan_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE SET NULL)",
+        "[13-Dec-2026 15:44:59 Asia/Jakarta] CONSTRAINT `chk_jumlah` failed for `antarrasa_uji`.`detail_pesanan`",
+        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction",
+        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction"
+    ],
+    "unit": {
+        "WB-1": {
+            "fungsi": "proses_login()",
+            "berkas": "includes/proses/akun.php",
+            "uc": "UC-02",
+            "node": {
+                "1": [
+                    "22",
+                    "$u = cari_pengguna($conn, true, trim(username))"
+                ],
+                "2": [
+                    "23",
+                    "kondisi C1: !$u"
+                ],
+                "3": [
+                    "23",
+                    "kondisi C2: !password_verify(password, $u['password'])"
+                ],
+                "4": [
+                    "24",
+                    "return ['Username atau kata sandi salah.', null]"
+                ],
+                "5": [
+                    "26",
+                    "if ($blokir = pesan_blokir($u))"
+                ],
+                "6": [
+                    "27",
+                    "return [$blokir, null]"
+                ],
+                "7": [
+                    "29",
+                    "if ($u['peran'] !== $peran_halaman)"
+                ],
+                "8": [
+                    "30-31",
+                    "return ['Akun ini terdaftar sebagai {Peran}...', peran]"
+                ],
+                "9": [
+                    "33-34",
+                    "masuk_sesi($u); alihkan(beranda_peran()) -> exit"
+                ],
+                "10": [
+                    "35",
+                    "akhir fungsi (keluar)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    4
+                ],
+                [
+                    2,
+                    3
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    3,
+                    5
+                ],
+                [
+                    5,
+                    6
+                ],
+                [
+                    5,
+                    7
+                ],
+                [
+                    7,
+                    8
+                ],
+                [
+                    7,
+                    9
+                ],
+                [
+                    4,
+                    10
+                ],
+                [
+                    6,
+                    10
+                ],
+                [
+                    8,
+                    10
+                ],
+                [
+                    9,
+                    10
+                ]
+            ],
+            "predikat": [
+                2,
+                3,
+                5,
+                7
+            ],
+            "perkiraan": "P = 4, V(G) = 5; jalur: tidak ditemukan, sandi salah, diblokir, peran beda, sukses",
+            "analisis": "Sesuai perkiraan. Kondisi majemuk !$u || !password_verify(...) dipecah menjadi dua node predikat (2 dan 3) karena evaluasi short-circuit; jika dihitung sebagai satu node, N = 9, E = 11, P = 3 sehingga V(G) = 4 dan jalur \"sandi salah\" tidak terpisah dari \"tidak ditemukan\".",
+            "N": 10,
+            "E": 13,
+            "P": 4,
+            "vg_edge": 5,
+            "vg_predikat": 5,
+            "jalur_unik_dijalankan": 5,
+            "rank_jalur": 5,
+            "cakupan_node": "10/10",
+            "cakupan_edge": "13/13",
+            "cakupan_cabang": "8/8",
+            "persen_cabang": 100,
+            "cabang": [
+                "2-4",
+                "2-3",
+                "3-4",
+                "3-5",
+                "5-6",
+                "5-7",
+                "7-8",
+                "7-9"
+            ],
+            "edge_belum": []
+        },
+        "WB-2": {
+            "fungsi": "pesan_blokir()",
+            "berkas": "includes/fungsi.php",
+            "uc": "UC-02, UC-15",
+            "node": {
+                "1": [
+                    "159",
+                    "if ($u['status_akun'] === 'ban_permanen')"
+                ],
+                "2": [
+                    "160",
+                    "return 'Akun Anda diblokir permanen.'"
+                ],
+                "3": [
+                    "162",
+                    "$menit = (int) ceil((int) $u['sisa_detik'] / 60)"
+                ],
+                "4": [
+                    "163",
+                    "$menit > 0 ? ... : ..."
+                ],
+                "5": [
+                    "163",
+                    "sprintf('Akun Anda disuspend. Sisa waktu: %d jam %d menit.', ...)"
+                ],
+                "6": [
+                    "163",
+                    "null"
+                ],
+                "7": [
+                    "164",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    1,
+                    3
+                ],
+                [
+                    2,
+                    7
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    4,
+                    5
+                ],
+                [
+                    4,
+                    6
+                ],
+                [
+                    5,
+                    7
+                ],
+                [
+                    6,
+                    7
+                ]
+            ],
+            "predikat": [
+                1,
+                4
+            ],
+            "perkiraan": "V(G) = 3: ban; suspend sisa > 0; tidak diblokir",
+            "analisis": "Sesuai perkiraan. Catatan: cabang suspend tidak memeriksa status_akun, hanya sisa_detik (dihitung MySQL dari suspend_sampai); suspend yang sudah lewat otomatis dianggap aktif.",
+            "N": 7,
+            "E": 8,
+            "P": 2,
+            "vg_edge": 3,
+            "vg_predikat": 3,
+            "jalur_unik_dijalankan": 3,
+            "rank_jalur": 3,
+            "cakupan_node": "7/7",
+            "cakupan_edge": "8/8",
+            "cakupan_cabang": "4/4",
+            "persen_cabang": 100,
+            "cabang": [
+                "1-2",
+                "1-3",
+                "4-5",
+                "4-6"
+            ],
+            "edge_belum": []
+        },
+        "WB-3a": {
+            "fungsi": "proses_pesanan_merchant()",
+            "berkas": "includes/proses/pesanan.php",
+            "uc": "UC-17",
+            "node": {
+                "1": [
+                    "143",
+                    "if (!isset(ALUR_MERCHANT[$aksi]))"
+                ],
+                "2": [
+                    "144",
+                    "return hasil('')"
+                ],
+                "3": [
+                    "146-148",
+                    "[$dari, $ke] = ALUR_MERCHANT[$aksi]; $id; $alasan = null"
+                ],
+                "4": [
+                    "149",
+                    "if ($aksi === 'tolak_pesanan')"
+                ],
+                "5": [
+                    "150-151",
+                    "$alasan = trim(...); if ($galat = periksa_alasan($alasan))"
+                ],
+                "6": [
+                    "152",
+                    "return $galat"
+                ],
+                "7": [
+                    "156-162",
+                    "UPDATE pesanan ... WHERE id, id_merchant, status asal; $pesan = [...]"
+                ],
+                "8": [
+                    "163",
+                    "$n > 0 ?"
+                ],
+                "9": [
+                    "163",
+                    "hasil($pesan[$aksi])"
+                ],
+                "10": [
+                    "163",
+                    "hasil('Pesanan sudah diambil atau statusnya berubah.', 'danger')"
+                ],
+                "11": [
+                    "164",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    1,
+                    3
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    4,
+                    5
+                ],
+                [
+                    4,
+                    7
+                ],
+                [
+                    5,
+                    6
+                ],
+                [
+                    5,
+                    7
+                ],
+                [
+                    7,
+                    8
+                ],
+                [
+                    8,
+                    9
+                ],
+                [
+                    8,
+                    10
+                ],
+                [
+                    2,
+                    11
+                ],
+                [
+                    6,
+                    11
+                ],
+                [
+                    9,
+                    11
+                ],
+                [
+                    10,
+                    11
+                ]
+            ],
+            "predikat": [
+                1,
+                4,
+                5,
+                8
+            ],
+            "perkiraan": "V(G) = 5; jalur: aksi tidak dikenal; terima berhasil; terima 0 baris; tolak alasan galat; tolak berhasil",
+            "analisis": "Sesuai perkiraan. Jalur \"aksi tidak dikenal\" hanya bisa dicapai dengan memanggil fungsi langsung, karena kelola_pesanan() hanya meneruskan aksi yang ada di ALUR_MERCHANT.",
+            "N": 11,
+            "E": 14,
+            "P": 4,
+            "vg_edge": 5,
+            "vg_predikat": 5,
+            "jalur_unik_dijalankan": 5,
+            "rank_jalur": 5,
+            "cakupan_node": "11/11",
+            "cakupan_edge": "14/14",
+            "cakupan_cabang": "8/8",
+            "persen_cabang": 100,
+            "cabang": [
+                "1-2",
+                "1-3",
+                "4-5",
+                "4-7",
+                "5-6",
+                "5-7",
+                "8-9",
+                "8-10"
+            ],
+            "edge_belum": []
+        },
+        "WB-3b": {
+            "fungsi": "periksa_alasan()",
+            "berkas": "includes/proses/pesanan.php",
+            "uc": "UC-17, UC-18",
+            "node": {
+                "1": [
+                    "134",
+                    "if ($alasan === '')"
+                ],
+                "2": [
+                    "135",
+                    "return hasil('Alasan wajib diisi.', 'danger')"
+                ],
+                "3": [
+                    "137",
+                    "mb_strlen($alasan) > 255 ?"
+                ],
+                "4": [
+                    "137",
+                    "hasil('Alasan maksimal 255 karakter.', 'danger')"
+                ],
+                "5": [
+                    "137",
+                    "null"
+                ],
+                "6": [
+                    "138",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    1,
+                    3
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    3,
+                    5
+                ],
+                [
+                    2,
+                    6
+                ],
+                [
+                    4,
+                    6
+                ],
+                [
+                    5,
+                    6
+                ]
+            ],
+            "predikat": [
+                1,
+                3
+            ],
+            "perkiraan": "V(G) = 3; jalur: kosong; > 255; sah",
+            "analisis": "Sesuai perkiraan. Panjang dihitung dengan mb_strlen (karakter, bukan byte), sejalan dengan VARCHAR(255) utf8mb4 di kolom alasan_batal.",
+            "N": 6,
+            "E": 7,
+            "P": 2,
+            "vg_edge": 3,
+            "vg_predikat": 3,
+            "jalur_unik_dijalankan": 3,
+            "rank_jalur": 3,
+            "cakupan_node": "6/6",
+            "cakupan_edge": "7/7",
+            "cakupan_cabang": "4/4",
+            "persen_cabang": 100,
+            "cabang": [
+                "1-2",
+                "1-3",
+                "3-4",
+                "3-5"
+            ],
+            "edge_belum": []
+        },
+        "WB-4a": {
+            "fungsi": "checkout()",
+            "berkas": "includes/proses/pesanan.php",
+            "uc": "UC-07, UC-08",
+            "node": {
+                "1": [
+                    "105",
+                    "$alamat = trim(...)"
+                ],
+                "2": [
+                    "106",
+                    "if ($alamat === '')"
+                ],
+                "3": [
+                    "107",
+                    "return hasil('Alamat wajib diisi.', 'danger')"
+                ],
+                "4": [
+                    "109-111",
+                    "mysqli_begin_transaction; [$item, $total] = detail_keranjang(); $merchant = array_unique(...)"
+                ],
+                "5": [
+                    "112",
+                    "C1: $item (tidak kosong)"
+                ],
+                "6": [
+                    "112",
+                    "C2: count($item) === count($_SESSION['keranjang'])"
+                ],
+                "7": [
+                    "112",
+                    "C3: count($merchant) === 1"
+                ],
+                "8": [
+                    "113",
+                    "C4: !in_array(0, bisa_dipesan)"
+                ],
+                "9": [
+                    "114-115",
+                    "C5: INSERT pesanan > 0 (hasil akhir $ok)"
+                ],
+                "10": [
+                    "116",
+                    "if ($ok)"
+                ],
+                "11": [
+                    "117",
+                    "$id_pesanan = mysqli_insert_id()"
+                ],
+                "12": [
+                    "118",
+                    "foreach ($item as $m)"
+                ],
+                "13": [
+                    "119",
+                    "$ok = $ok && INSERT detail_pesanan > 0"
+                ],
+                "14": [
+                    "122",
+                    "if ($ok)"
+                ],
+                "15": [
+                    "123-125",
+                    "commit; unset keranjang; return hasil('Pesanan dibuat...', 'success', 'riwayat.php')"
+                ],
+                "16": [
+                    "127-128",
+                    "rollback; return hasil('Checkout gagal: ada menu yang habis.', 'danger')"
+                ],
+                "17": [
+                    "129",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    3
+                ],
+                [
+                    2,
+                    4
+                ],
+                [
+                    4,
+                    5
+                ],
+                [
+                    5,
+                    6
+                ],
+                [
+                    5,
+                    10
+                ],
+                [
+                    6,
+                    7
+                ],
+                [
+                    6,
+                    10
+                ],
+                [
+                    7,
+                    8
+                ],
+                [
+                    7,
+                    10
+                ],
+                [
+                    8,
+                    9
+                ],
+                [
+                    8,
+                    10
+                ],
+                [
+                    9,
+                    10
+                ],
+                [
+                    10,
+                    11
+                ],
+                [
+                    10,
+                    14
+                ],
+                [
+                    11,
+                    12
+                ],
+                [
+                    12,
+                    13
+                ],
+                [
+                    13,
+                    12
+                ],
+                [
+                    12,
+                    14
+                ],
+                [
+                    14,
+                    15
+                ],
+                [
+                    14,
+                    16
+                ],
+                [
+                    3,
+                    17
+                ],
+                [
+                    15,
+                    17
+                ],
+                [
+                    16,
+                    17
+                ]
+            ],
+            "predikat": [
+                2,
+                5,
+                6,
+                7,
+                8,
+                10,
+                12,
+                14
+            ],
+            "perkiraan": "4 jalur: alamat kosong; keranjang kosong (rollback); ada menu habis (rollback); sukses (commit)",
+            "analisis": "Berbeda dari perkiraan: kondisi $ok terdiri dari 5 kondisi sederhana yang dievaluasi short-circuit (node 5-9), ditambah loop detail (node 12) dan pemeriksaan $ok kedua (node 14), sehingga V(G) = 9. Selain 4 jalur perkiraan ada jalur: isi keranjang tidak cocok dengan DB (C2 salah), dua merchant (C3 salah), INSERT pesanan gagal (C5 salah), dan INSERT detail gagal di dalam loop (rollback). Jalur ke-9 (node 12 -> 14 tanpa masuk loop saat $ok benar) infeasible karena C1 menjamin $item tidak kosong; edge 12->14 tetap tercakup oleh keluarnya loop setelah iterasi terakhir. Short-circuit di dalam baris 119 ($ok && INSERT) tidak dipecah menjadi node tersendiri karena $ok selalu benar saat loop dimulai.",
+            "N": 17,
+            "E": 24,
+            "P": 8,
+            "vg_edge": 9,
+            "vg_predikat": 9,
+            "jalur_unik_dijalankan": 8,
+            "rank_jalur": 8,
+            "cakupan_node": "17/17",
+            "cakupan_edge": "24/24",
+            "cakupan_cabang": "16/16",
+            "persen_cabang": 100,
+            "cabang": [
+                "2-3",
+                "2-4",
+                "5-6",
+                "5-10",
+                "6-7",
+                "6-10",
+                "7-8",
+                "7-10",
+                "8-9",
+                "8-10",
+                "10-11",
+                "10-14",
+                "12-13",
+                "12-14",
+                "14-15",
+                "14-16"
+            ],
+            "edge_belum": []
+        },
+        "WB-4b": {
+            "fungsi": "hitung_total_harga()",
+            "berkas": "includes/proses/pesanan.php",
+            "uc": "UC-08",
+            "node": {
+                "1": [
+                    "43",
+                    "$total = 0.0"
+                ],
+                "2": [
+                    "44",
+                    "foreach ($baris as &$b)"
+                ],
+                "3": [
+                    "45-46",
+                    "$b['subtotal'] = harga x jumlah; $total += subtotal"
+                ],
+                "4": [
+                    "48-49",
+                    "unset($b); return [$baris, $total]"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    3
+                ],
+                [
+                    3,
+                    2
+                ],
+                [
+                    2,
+                    4
+                ]
+            ],
+            "predikat": [
+                2
+            ],
+            "perkiraan": "Loop testing: 0, 1, 2, 10 item",
+            "analisis": "V(G) = 2 (satu predikat loop). Loop sederhana tanpa batas atas, jadi loop testing memakai: lewati loop (0), 1x, 2x, dan m = 10 kali.",
+            "N": 4,
+            "E": 4,
+            "P": 1,
+            "vg_edge": 2,
+            "vg_predikat": 2,
+            "jalur_unik_dijalankan": 4,
+            "rank_jalur": 2,
+            "cakupan_node": "4/4",
+            "cakupan_edge": "4/4",
+            "cakupan_cabang": "2/2",
+            "persen_cabang": 100,
+            "cabang": [
+                "2-3",
+                "2-4"
+            ],
+            "edge_belum": []
+        },
+        "WB-5": {
+            "fungsi": "kelola_ulasan()",
+            "berkas": "includes/proses/ulasan.php",
+            "uc": "UC-12",
+            "node": {
+                "1": [
+                    "9",
+                    "$rating = (int) ($data['rating'] ?? 0)"
+                ],
+                "2": [
+                    "10",
+                    "C1: $saya['peran'] === 'pelanggan'"
+                ],
+                "3": [
+                    "10",
+                    "C2: $rating >= 1"
+                ],
+                "4": [
+                    "10",
+                    "C3: $rating <= 5"
+                ],
+                "5": [
+                    "11-12",
+                    "UPDATE pesanan SET rating ... WHERE milik pelanggan, status 'selesai', rating IS NULL"
+                ],
+                "6": [
+                    "13",
+                    "$n = 0"
+                ],
+                "7": [
+                    "14",
+                    "$n > 0 ?"
+                ],
+                "8": [
+                    "14",
+                    "hasil('Terima kasih atas ulasan Anda.')"
+                ],
+                "9": [
+                    "14",
+                    "hasil('Ulasan tidak dapat disimpan.', 'danger')"
+                ],
+                "10": [
+                    "15",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    3
+                ],
+                [
+                    2,
+                    6
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    3,
+                    6
+                ],
+                [
+                    4,
+                    5
+                ],
+                [
+                    4,
+                    6
+                ],
+                [
+                    5,
+                    7
+                ],
+                [
+                    6,
+                    7
+                ],
+                [
+                    7,
+                    8
+                ],
+                [
+                    7,
+                    9
+                ],
+                [
+                    8,
+                    10
+                ],
+                [
+                    9,
+                    10
+                ]
+            ],
+            "predikat": [
+                2,
+                3,
+                4,
+                7
+            ],
+            "perkiraan": "Condition testing peran === 'pelanggan' && rating >= 1 && rating <= 5",
+            "analisis": "V(G) = 5: tiga kondisi sederhana (short-circuit) + pemeriksaan $n > 0. Jalur ke-5 (semua kondisi benar tetapi UPDATE 0 baris) menangkap ulasan ganda dan pesanan yang belum selesai.",
+            "N": 10,
+            "E": 13,
+            "P": 4,
+            "vg_edge": 5,
+            "vg_predikat": 5,
+            "jalur_unik_dijalankan": 5,
+            "rank_jalur": 5,
+            "cakupan_node": "10/10",
+            "cakupan_edge": "13/13",
+            "cakupan_cabang": "8/8",
+            "persen_cabang": 100,
+            "cabang": [
+                "2-3",
+                "2-6",
+                "3-4",
+                "3-6",
+                "4-5",
+                "4-6",
+                "7-8",
+                "7-9"
+            ],
+            "edge_belum": []
+        },
+        "WB-6": {
+            "fungsi": "verifikasi_laporan()",
+            "berkas": "includes/proses/laporan.php",
+            "uc": "UC-14, UC-15",
+            "node": {
+                "1": [
+                    "46-47",
+                    "$l = SELECT laporan JOIN pengguna WHERE id_laporan AND status 'menunggu'"
+                ],
+                "2": [
+                    "49",
+                    "C1: $l !== null"
+                ],
+                "3": [
+                    "49",
+                    "C2: $aksi === 'tolak_laporan'"
+                ],
+                "4": [
+                    "49",
+                    "C3: $l['peran'] !== 'admin' (hasil akhir $ok)"
+                ],
+                "5": [
+                    "50",
+                    "if ($ok)"
+                ],
+                "6": [
+                    "51-52",
+                    "mysqli_begin_transaction; if ($aksi !== 'tolak_laporan')"
+                ],
+                "7": [
+                    "53",
+                    "$ok = ubah_sanksi(...) >= 0"
+                ],
+                "8": [
+                    "55",
+                    "$ok && ..."
+                ],
+                "9": [
+                    "55-56",
+                    "UPDATE laporan SET status_laporan = 'ditolak'/'diverifikasi' > 0"
+                ],
+                "10": [
+                    "57",
+                    "$ok ?"
+                ],
+                "11": [
+                    "57",
+                    "mysqli_commit"
+                ],
+                "12": [
+                    "57",
+                    "mysqli_rollback"
+                ],
+                "13": [
+                    "59-60",
+                    "$pesan = [...]; return $ok ?"
+                ],
+                "14": [
+                    "60",
+                    "hasil($pesan[$aksi])"
+                ],
+                "15": [
+                    "60",
+                    "hasil('Laporan tidak ditemukan atau sudah diproses.', 'danger')"
+                ],
+                "16": [
+                    "61",
+                    "akhir fungsi (return)"
+                ]
+            },
+            "edge": [
+                [
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    3
+                ],
+                [
+                    2,
+                    5
+                ],
+                [
+                    3,
+                    4
+                ],
+                [
+                    3,
+                    5
+                ],
+                [
+                    4,
+                    5
+                ],
+                [
+                    5,
+                    6
+                ],
+                [
+                    5,
+                    13
+                ],
+                [
+                    6,
+                    7
+                ],
+                [
+                    6,
+                    8
+                ],
+                [
+                    7,
+                    8
+                ],
+                [
+                    8,
+                    9
+                ],
+                [
+                    8,
+                    10
+                ],
+                [
+                    9,
+                    10
+                ],
+                [
+                    10,
+                    11
+                ],
+                [
+                    10,
+                    12
+                ],
+                [
+                    11,
+                    13
+                ],
+                [
+                    12,
+                    13
+                ],
+                [
+                    13,
+                    14
+                ],
+                [
+                    13,
+                    15
+                ],
+                [
+                    14,
+                    16
+                ],
+                [
+                    15,
+                    16
+                ]
+            ],
+            "predikat": [
+                2,
+                3,
+                5,
+                6,
+                8,
+                10,
+                13
+            ],
+            "perkiraan": "4 jalur: laporan tidak ada/sudah diproses; tolak laporan; suspend/ban terlapor biasa; terlapor admin (sanksi ditolak, tolak tetap boleh)",
+            "analisis": "Dari kode: V(G) = 8. Selain 4 jalur perkiraan, ada cabang kegagalan di dalam transaksi: ubah_sanksi() gagal (node 8 salah) dan UPDATE laporan gagal (node 9 menghasilkan $ok salah) -> rollback. Keduanya dipicu dengan injeksi kesalahan lingkungan (SET SESSION TRANSACTION READ ONLY) tanpa mengubah kode. \"Tolak laporan terhadap admin\" melewati jalur yang sama dengan \"tolak laporan\" (C2 benar, C3 tidak dievaluasi) sehingga dicatat sebagai condition test. Dua jalur independen sisanya infeasible karena $ok diperiksa di node 5, 10, dan 13 secara berkorelasi (mis. 5 salah lalu 13 benar tidak mungkin).",
+            "N": 16,
+            "E": 22,
+            "P": 7,
+            "vg_edge": 8,
+            "vg_predikat": 8,
+            "jalur_unik_dijalankan": 6,
+            "rank_jalur": 6,
+            "cakupan_node": "16/16",
+            "cakupan_edge": "22/22",
+            "cakupan_cabang": "14/14",
+            "persen_cabang": 100,
+            "cabang": [
+                "2-3",
+                "2-5",
+                "3-4",
+                "3-5",
+                "5-6",
+                "5-13",
+                "6-7",
+                "6-8",
+                "8-9",
+                "8-10",
+                "10-11",
+                "10-12",
+                "13-14",
+                "13-15"
+            ],
+            "edge_belum": []
+        }
+    },
+    "kasus": [
+        {
+            "id": "WB-1-P1",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Basis path",
+            "fungsi": "proses_login()",
+            "skenario": "Pengguna tidak ditemukan",
+            "input": "username=wb_tidak_ada, password=rahasia1, peran_halaman=pelanggan",
+            "expected": "Username atau kata sandi salah.; tanpa sesi & redirect",
+            "jalur": "1-2-4-10",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Username atau kata sandi salah.\",\"peran_benar\":null}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 147.03
+        },
+        {
+            "id": "WB-1-P2",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Basis path",
+            "fungsi": "proses_login()",
+            "skenario": "Sandi salah",
+            "input": "username=wb_pelanggan, password=salah123, peran_halaman=pelanggan",
+            "expected": "Username atau kata sandi salah.; tanpa sesi & redirect",
+            "jalur": "1-2-3-4-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Username atau kata sandi salah.\",\"peran_benar\":null}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 392.75
+        },
+        {
+            "id": "WB-1-P3",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Basis path",
+            "fungsi": "proses_login()",
+            "skenario": "Akun diblokir",
+            "input": "username=wb_ban (ban_permanen), sandi benar, peran_halaman=pelanggan",
+            "expected": "Akun Anda diblokir permanen.; tanpa sesi",
+            "jalur": "1-2-3-5-6-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                6,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-6",
+                "6-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Akun Anda diblokir permanen.\",\"peran_benar\":null}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 409.96
+        },
+        {
+            "id": "WB-1-P4",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Basis path",
+            "fungsi": "proses_login()",
+            "skenario": "Peran akun berbeda dengan halaman",
+            "input": "username=wb_merchant, sandi benar, peran_halaman=driver",
+            "expected": "Akun ini terdaftar sebagai Merchant. Silakan masuk melalui halaman login Merchant.; peran_benar=merchant; tanpa sesi",
+            "jalur": "1-2-3-5-7-8-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                7,
+                8,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-7",
+                "7-8",
+                "8-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Akun ini terdaftar sebagai Merchant. Silakan masuk melalui halaman login Merchant.\",\"peran_benar\":\"merchant\"}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 395.01
+        },
+        {
+            "id": "WB-1-P5",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Basis path",
+            "fungsi": "proses_login()",
+            "skenario": "Login sukses: sesi dibuat lalu redirect (exit)",
+            "input": "username=wb_pelanggan, sandi benar, peran_halaman=pelanggan",
+            "expected": "Fungsi tidak kembali (exit di alihkan()); Location: index.php; $_SESSION[pengguna] = id/nama/peran",
+            "jalur": "1-2-3-5-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: (tidak kembali: alihkan() memanggil exit)",
+                "Location: index.php",
+                "HTTP: 302",
+                "$_SESSION[pengguna]: {\"id\":11,\"nama\":\"Wb pelanggan\",\"peran\":\"pelanggan\"}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 428.68
+        },
+        {
+            "id": "WB-1-K1",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Condition testing",
+            "fungsi": "proses_login()",
+            "skenario": "C1 benar (short-circuit, C2 tidak dievaluasi): username & sandi kosong",
+            "input": "username=\"\", password=\"\", peran_halaman=admin",
+            "expected": "C1 = true -> Username atau kata sandi salah.",
+            "jalur": "1-2-4-10",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Username atau kata sandi salah.\",\"peran_benar\":null}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 152.21
+        },
+        {
+            "id": "WB-1-K2",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Condition testing",
+            "fungsi": "proses_login()",
+            "skenario": "C1 salah, C2 benar: akun ada, sandi beda huruf besar",
+            "input": "username=wb_admin, password=RAHASIA1, peran_halaman=admin",
+            "expected": "C1 = false, C2 = true -> Username atau kata sandi salah.",
+            "jalur": "1-2-3-4-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "kembali: {\"pesan\":\"Username atau kata sandi salah.\",\"peran_benar\":null}",
+                "Location: null",
+                "$_SESSION[pengguna]: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 409.95
+        },
+        {
+            "id": "WB-1-K3",
+            "unit": "WB-1",
+            "uc": "UC-02",
+            "teknik": "Condition testing",
+            "fungsi": "proses_login()",
+            "skenario": "C1 salah, C2 salah: username diapit spasi (di-trim), sandi benar",
+            "input": "username=\"  wb_admin  \", password=rahasia1, peran_halaman=admin",
+            "expected": "C1 = false, C2 = false -> lanjut; sukses, Location: admin.php",
+            "jalur": "1-2-3-5-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "keluaran warning/notice: ",
+                "Location: admin.php",
+                "peran sesi: admin"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 428.88
+        },
+        {
+            "id": "WB-2-P1",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "Basis path",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Akun diban",
+            "input": "status_akun=ban_permanen, sisa_detik=0",
+            "expected": "Akun Anda diblokir permanen.",
+            "jalur": "1-2-7",
+            "node_tercakup": [
+                1,
+                2,
+                7
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda diblokir permanen."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-2-P2",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "Basis path",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Suspend dengan sisa > 0",
+            "input": "status_akun=suspend_sementara, sisa_detik=5400",
+            "expected": "Akun Anda disuspend. Sisa waktu: 1 jam 30 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 30 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-2-P3",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "Basis path",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Tidak diblokir",
+            "input": "status_akun=aktif, sisa_detik=0",
+            "expected": "null (boleh masuk)",
+            "jalur": "1-3-4-6-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                6,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-6",
+                "6-7"
+            ],
+            "actual": [
+                "kembali: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B0",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 0",
+            "input": "status_akun=suspend_sementara, sisa_detik=0",
+            "expected": "null",
+            "jalur": "1-3-4-6-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                6,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-6",
+                "6-7"
+            ],
+            "actual": [
+                "kembali: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B1",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 1",
+            "input": "status_akun=suspend_sementara, sisa_detik=1",
+            "expected": "Akun Anda disuspend. Sisa waktu: 0 jam 1 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 0 jam 1 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B59",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 59",
+            "input": "status_akun=suspend_sementara, sisa_detik=59",
+            "expected": "Akun Anda disuspend. Sisa waktu: 0 jam 1 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 0 jam 1 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B60",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 60",
+            "input": "status_akun=suspend_sementara, sisa_detik=60",
+            "expected": "Akun Anda disuspend. Sisa waktu: 0 jam 1 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 0 jam 1 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B61",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 61",
+            "input": "status_akun=suspend_sementara, sisa_detik=61",
+            "expected": "Akun Anda disuspend. Sisa waktu: 0 jam 2 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 0 jam 2 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B3600",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 3600",
+            "input": "status_akun=suspend_sementara, sisa_detik=3600",
+            "expected": "Akun Anda disuspend. Sisa waktu: 1 jam 0 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 0 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B3601",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA sisa_detik",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Batas sisa_detik = 3601",
+            "input": "status_akun=suspend_sementara, sisa_detik=3601",
+            "expected": "Akun Anda disuspend. Sisa waktu: 1 jam 1 menit.",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 1 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-B-ban",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "BVA/prioritas",
+            "fungsi": "pesan_blokir()",
+            "skenario": "Ban sekaligus punya sisa suspend: cabang ban didahulukan",
+            "input": "status_akun=ban_permanen, sisa_detik=3600",
+            "expected": "Akun Anda diblokir permanen.",
+            "jalur": "1-2-7",
+            "node_tercakup": [
+                1,
+                2,
+                7
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-7"
+            ],
+            "actual": [
+                "kembali: Akun Anda diblokir permanen."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-2-DB",
+            "unit": "WB-2",
+            "uc": "UC-02, UC-15",
+            "teknik": "Integrasi",
+            "fungsi": "pesan_blokir()",
+            "skenario": "sisa_detik dari cari_pengguna() (MySQL) untuk akun suspend 1 jam",
+            "input": "cari_pengguna(wb_suspend) -> pesan_blokir()",
+            "expected": "Akun Anda disuspend. Sisa waktu: 1 jam 0 menit. (sisa 3541-3600 detik)",
+            "jalur": "1-3-4-5-7",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7"
+            ],
+            "actual": [
+                "sisa_detik: 3597",
+                "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 0 menit."
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.71
+        },
+        {
+            "id": "WB-3a-P1",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Aksi tidak dikenal (pemanggilan langsung)",
+            "input": "aksi=hapus_pesanan, id_pesanan=31",
+            "expected": "hasil('') (pesan kosong); status tidak berubah",
+            "jalur": "1-2-11",
+            "node_tercakup": [
+                1,
+                2,
+                11
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-11"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"\",\"tipe\":\"success\",\"ke\":null}",
+                "status: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.17
+        },
+        {
+            "id": "WB-3a-P2",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Terima berhasil",
+            "input": "aksi=terima_pesanan, id_pesanan=31 (menunggu_merchant, milik wb_merchant)",
+            "expected": "Pesanan #31 diterima dan sedang diproses.; status diproses",
+            "jalur": "1-3-4-7-8-9-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                7,
+                8,
+                9,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-7",
+                "7-8",
+                "8-9",
+                "9-11"
+            ],
+            "actual": [
+                "pesan: Pesanan #31 diterima dan sedang diproses.",
+                "status: diproses"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.75
+        },
+        {
+            "id": "WB-3a-P3",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Terima mengenai 0 baris (sudah diproses)",
+            "input": "aksi=terima_pesanan, id_pesanan=31 (diproses)",
+            "expected": "Pesanan sudah diambil atau statusnya berubah.; status tetap diproses",
+            "jalur": "1-3-4-7-8-10-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                7,
+                8,
+                10,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-7",
+                "7-8",
+                "8-10",
+                "10-11"
+            ],
+            "actual": [
+                "pesan: Pesanan sudah diambil atau statusnya berubah.",
+                "status: diproses"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.45
+        },
+        {
+            "id": "WB-3a-P4",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Tolak dengan alasan tidak sah (hanya spasi)",
+            "input": "aksi=tolak_pesanan, id_pesanan=32, alasan=\"   \"",
+            "expected": "Alasan wajib diisi.; status tetap menunggu_merchant",
+            "jalur": "1-3-4-5-6-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                6,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-6",
+                "6-11"
+            ],
+            "actual": [
+                "pesan: Alasan wajib diisi.",
+                "status: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.15
+        },
+        {
+            "id": "WB-3a-P5",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Tolak berhasil",
+            "input": "aksi=tolak_pesanan, id_pesanan=32, alasan=\"  Bahan habis  \"",
+            "expected": "Pesanan #32 ditolak.; ditolak_merchant; alasan_batal = 'Bahan habis' (di-trim)",
+            "jalur": "1-3-4-5-7-8-9-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7,
+                8,
+                9,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7",
+                "7-8",
+                "8-9",
+                "9-11"
+            ],
+            "actual": [
+                "pesan: Pesanan #32 ditolak.",
+                "status & alasan: [\"ditolak_merchant\",\"Bahan habis\"]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.89
+        },
+        {
+            "id": "WB-3a-B256",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "BVA multibyte",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Tolak dengan alasan é x 256 (512 byte)",
+            "input": "aksi=tolak_pesanan, id_pesanan=33, alasan=é x 256",
+            "expected": "Alasan maksimal 255 karakter.; status tetap",
+            "jalur": "1-3-4-5-6-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                6,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-6",
+                "6-11"
+            ],
+            "actual": [
+                "pesan: Alasan maksimal 255 karakter.",
+                "status: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.15
+        },
+        {
+            "id": "WB-3a-B255",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "BVA multibyte",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Tolak dengan alasan é x 255 (510 byte) tersimpan utuh",
+            "input": "aksi=tolak_pesanan, id_pesanan=33, alasan=é x 255",
+            "expected": "Pesanan #33 ditolak.; CHAR_LENGTH(alasan_batal) = 255, tidak terpotong",
+            "jalur": "1-3-4-5-7-8-9-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                5,
+                7,
+                8,
+                9,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-5",
+                "5-7",
+                "7-8",
+                "8-9",
+                "9-11"
+            ],
+            "actual": [
+                "pesan: Pesanan #33 ditolak.",
+                "alasan_batal tersimpan: true",
+                "CHAR_LENGTH: 255"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1.04
+        },
+        {
+            "id": "WB-3a-X1",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path (pemilik)",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Merchant lain menerima pesanan (WHERE id_merchant tidak cocok)",
+            "input": "aksi=terima_pesanan oleh wb_merchant, id_pesanan=34 (milik wb_merchant2)",
+            "expected": "Pesanan sudah diambil atau statusnya berubah.; status tetap",
+            "jalur": "1-3-4-7-8-10-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                7,
+                8,
+                10,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-7",
+                "7-8",
+                "8-10",
+                "10-11"
+            ],
+            "actual": [
+                "pesan: Pesanan sudah diambil atau statusnya berubah.",
+                "status: menunggu_merchant"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.33
+        },
+        {
+            "id": "WB-3a-X2",
+            "unit": "WB-3a",
+            "uc": "UC-17",
+            "teknik": "Basis path (aksi lain)",
+            "fungsi": "proses_pesanan_merchant()",
+            "skenario": "Siap diambil pada pesanan diproses",
+            "input": "aksi=siap_diambil, id_pesanan=31 (diproses)",
+            "expected": "Pesanan #31 siap diambil driver.; menunggu_driver",
+            "jalur": "1-3-4-7-8-9-11",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                7,
+                8,
+                9,
+                11
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-7",
+                "7-8",
+                "8-9",
+                "9-11"
+            ],
+            "actual": [
+                "pesan: Pesanan #31 siap diambil driver.",
+                "status: menunggu_driver"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.66
+        },
+        {
+            "id": "WB-3b-P1",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "Basis path",
+            "fungsi": "periksa_alasan()",
+            "skenario": "Alasan kosong",
+            "input": "alasan=\"\"",
+            "expected": "Alasan wajib diisi.",
+            "jalur": "1-2-6",
+            "node_tercakup": [
+                1,
+                2,
+                6
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-6"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Alasan wajib diisi.\",\"tipe\":\"danger\",\"ke\":null}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-3b-P2",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "Basis path + BVA (256)",
+            "fungsi": "periksa_alasan()",
+            "skenario": "Alasan 256 karakter",
+            "input": "alasan=\"a\" x 256",
+            "expected": "Alasan maksimal 255 karakter.",
+            "jalur": "1-3-4-6",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                6
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-6"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Alasan maksimal 255 karakter.\",\"tipe\":\"danger\",\"ke\":null}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-3b-P3",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "Basis path + BVA (255)",
+            "fungsi": "periksa_alasan()",
+            "skenario": "Alasan 255 karakter",
+            "input": "alasan=\"a\" x 255",
+            "expected": "null (sah)",
+            "jalur": "1-3-5-6",
+            "node_tercakup": [
+                1,
+                3,
+                5,
+                6
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-5",
+                "5-6"
+            ],
+            "actual": [
+                "kembali: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-3b-B1",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "BVA (min)",
+            "fungsi": "periksa_alasan()",
+            "skenario": "Alasan 1 karakter",
+            "input": "alasan=\"a\"",
+            "expected": "null (sah)",
+            "jalur": "1-3-5-6",
+            "node_tercakup": [
+                1,
+                3,
+                5,
+                6
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-5",
+                "5-6"
+            ],
+            "actual": [
+                "kembali: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-3b-M255",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "BVA multibyte",
+            "fungsi": "periksa_alasan()",
+            "skenario": "é x 255 (strlen 510 byte)",
+            "input": "alasan=\"é\" x 255",
+            "expected": "null (sah, dihitung per karakter)",
+            "jalur": "1-3-5-6",
+            "node_tercakup": [
+                1,
+                3,
+                5,
+                6
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-5",
+                "5-6"
+            ],
+            "actual": [
+                "strlen / mb_strlen: [510,255]",
+                "kembali: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-3b-M256",
+            "unit": "WB-3b",
+            "uc": "UC-17, UC-18",
+            "teknik": "BVA multibyte",
+            "fungsi": "periksa_alasan()",
+            "skenario": "é x 256",
+            "input": "alasan=\"é\" x 256",
+            "expected": "Alasan maksimal 255 karakter.",
+            "jalur": "1-3-4-6",
+            "node_tercakup": [
+                1,
+                3,
+                4,
+                6
+            ],
+            "edge_tercakup": [
+                "1-3",
+                "3-4",
+                "4-6"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Alasan maksimal 255 karakter.\",\"tipe\":\"danger\",\"ke\":null}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0
+        },
+        {
+            "id": "WB-4a-P1",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path",
+            "fungsi": "checkout()",
+            "skenario": "Alamat kosong (spasi)",
+            "input": "alamat=\"  \", keranjang=[A=>1]",
+            "expected": "Alamat wajib diisi.; transaksi belum dimulai",
+            "jalur": "1-2-3-17",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Alamat wajib diisi.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan baru: 0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.17
+        },
+        {
+            "id": "WB-4a-P2",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (C1 salah)",
+            "fungsi": "checkout()",
+            "skenario": "Keranjang kosong",
+            "input": "alamat sah, $_SESSION tanpa keranjang",
+            "expected": "Checkout gagal: ada menu yang habis.; rollback",
+            "jalur": "1-2-4-5-10-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                10,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-10",
+                "10-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.34
+        },
+        {
+            "id": "WB-4a-P3",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (C2 salah)",
+            "fungsi": "checkout()",
+            "skenario": "Keranjang berisi menu yang tidak ada di DB",
+            "input": "keranjang=[A=>1, 999999=>1]",
+            "expected": "Checkout gagal: ada menu yang habis.; rollback",
+            "jalur": "1-2-4-5-6-10-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                10,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-10",
+                "10-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: {\"12\":1,\"999999\":1}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.61
+        },
+        {
+            "id": "WB-4a-P4",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (C3 salah)",
+            "fungsi": "checkout()",
+            "skenario": "Keranjang berisi dua merchant (session dimanipulasi)",
+            "input": "keranjang=[A=>1 (wb_merchant), D=>1 (wb_merchant2)]",
+            "expected": "Checkout gagal: ada menu yang habis.; rollback",
+            "jalur": "1-2-4-5-6-7-10-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                10,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-10",
+                "10-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: {\"12\":1,\"15\":1}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.52
+        },
+        {
+            "id": "WB-4a-P5",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (C4 salah)",
+            "fungsi": "checkout()",
+            "skenario": "Ada menu habis",
+            "input": "keranjang=[A=>1, C=>1 (habis)]",
+            "expected": "Checkout gagal: ada menu yang habis.; rollback",
+            "jalur": "1-2-4-5-6-7-8-10-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                10,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-10",
+                "10-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: {\"12\":1,\"14\":1}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.52
+        },
+        {
+            "id": "WB-4a-P6",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (C5 salah)",
+            "fungsi": "checkout()",
+            "skenario": "INSERT pesanan gagal (id_pelanggan tidak ada -> FK gagal)",
+            "input": "keranjang=[A=>1], $saya[id]=999999",
+            "expected": "Checkout gagal: ada menu yang habis.; rollback",
+            "jalur": "1-2-4-5-6-7-8-9-10-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-9",
+                "9-10",
+                "10-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: {\"12\":1}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 3.06
+        },
+        {
+            "id": "WB-4a-P7",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path + condition (semua benar)",
+            "fungsi": "checkout()",
+            "skenario": "Checkout sukses, loop detail 2 kali",
+            "input": "keranjang=[A=>2 (19000), B=>1 (3000)], alamat=Jl. White Box 7",
+            "expected": "Pesanan dibuat...; ke=riwayat.php; total 41000; 2 detail; keranjang dikosongkan (commit)",
+            "jalur": "1-2-4-5-6-7-8-9-10-11-12-13-12-13-12-14-15-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-12",
+                "12-13",
+                "13-12",
+                "12-14",
+                "14-15",
+                "15-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Pesanan dibuat dan menunggu konfirmasi merchant. Anda masih bisa membatalkannya selama merchant belum menerima.\",\"tipe\":\"success\",\"ke\":\"riwayat.php\"}",
+                "pesanan baru: 1",
+                "status, total: [\"menunggu_merchant\",\"41000.00\"]",
+                "baris detail: 2",
+                "$_SESSION sesudah: []"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1.74
+        },
+        {
+            "id": "WB-4a-P8",
+            "unit": "WB-4a",
+            "uc": "UC-07, UC-08",
+            "teknik": "Basis path (loop, $ok salah)",
+            "fungsi": "checkout()",
+            "skenario": "INSERT detail gagal di dalam loop (jumlah 0 melanggar CHECK) -> rollback juga membatalkan INSERT pesanan",
+            "input": "keranjang=[A=>0] (session dimanipulasi)",
+            "expected": "Checkout gagal...; tidak ada pesanan maupun detail baru",
+            "jalur": "1-2-4-5-6-7-8-9-10-11-12-13-12-14-16-17",
+            "node_tercakup": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                16,
+                17
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-12",
+                "12-13",
+                "13-12",
+                "12-14",
+                "14-16",
+                "16-17"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Checkout gagal: ada menu yang habis.\",\"tipe\":\"danger\",\"ke\":null}",
+                "pesanan/detail baru: [0,0]",
+                "keranjang tetap: {\"12\":0}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 2.47
+        },
+        {
+            "id": "WB-4b-L0",
+            "unit": "WB-4b",
+            "uc": "UC-08",
+            "teknik": "Loop testing (lewati loop)",
+            "fungsi": "hitung_total_harga()",
+            "skenario": "0 item",
+            "input": "$baris = []",
+            "expected": "[[], 0.0]",
+            "jalur": "1-2-4",
+            "node_tercakup": [
+                1,
+                2,
+                4
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-4"
+            ],
+            "actual": [
+                "kembali: [[],0]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-4b-L1",
+            "unit": "WB-4b",
+            "uc": "UC-08",
+            "teknik": "Loop testing (1x)",
+            "fungsi": "hitung_total_harga()",
+            "skenario": "1 item",
+            "input": "[harga '19000.00' x jumlah 2]",
+            "expected": "subtotal 38000.0; total 38000.0",
+            "jalur": "1-2-3-2-4",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-2",
+                "2-4"
+            ],
+            "actual": [
+                "kembali: [[{\"harga\":\"19000.00\",\"jumlah\":2,\"subtotal\":38000}],38000]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-4b-L2",
+            "unit": "WB-4b",
+            "uc": "UC-08",
+            "teknik": "Loop testing (2x)",
+            "fungsi": "hitung_total_harga()",
+            "skenario": "2 item",
+            "input": "[19000 x 2, 3000 x 1]",
+            "expected": "subtotal 38000.0 & 3000.0; total 41000.0",
+            "jalur": "1-2-3-2-3-2-4",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-2",
+                "2-4"
+            ],
+            "actual": [
+                "subtotal: [38000,3000]",
+                "total: 41000.0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.02
+        },
+        {
+            "id": "WB-4b-L10",
+            "unit": "WB-4b",
+            "uc": "UC-08",
+            "teknik": "Loop testing (m = 10)",
+            "fungsi": "hitung_total_harga()",
+            "skenario": "10 item",
+            "input": "item ke-i: harga 1000*i, jumlah i (i = 1..10)",
+            "expected": "subtotal ke-i = 1000*i^2; total 385000.0; urutan & kolom lain tetap",
+            "jalur": "1-2-3-2-3-2-3-2-3-2-3-2-3-2-3-2-3-2-3-2-3-2-4",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-2",
+                "2-4"
+            ],
+            "actual": [
+                "subtotal: [1000,4000,9000,16000,25000,36000,49000,64000,81000,100000]",
+                "urutan id_menu: [1,2,3,4,5,6,7,8,9,10]",
+                "total: 385000.0"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.02
+        },
+        {
+            "id": "WB-5-P1",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Condition (C1 salah)",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Bukan pelanggan",
+            "input": "peran=merchant (wb_merchant), rating=3, id_pesanan=38",
+            "expected": "Ulasan tidak dapat disimpan.; rating tetap NULL",
+            "jalur": "1-2-6-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                6,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-6",
+                "6-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Ulasan tidak dapat disimpan.\",\"tipe\":\"danger\",\"ke\":null}",
+                "rating: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.23
+        },
+        {
+            "id": "WB-5-P2",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Condition (C1 benar, C2 salah) + BVA",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Rating 0",
+            "input": "pelanggan, rating=0, id_pesanan=38",
+            "expected": "Ulasan tidak dapat disimpan.",
+            "jalur": "1-2-3-6-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-6",
+                "6-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Ulasan tidak dapat disimpan.\",\"tipe\":\"danger\",\"ke\":null}",
+                "rating: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.13
+        },
+        {
+            "id": "WB-5-P3",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Condition (C2 benar, C3 salah) + BVA",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Rating 6",
+            "input": "pelanggan, rating=6, id_pesanan=38",
+            "expected": "Ulasan tidak dapat disimpan.",
+            "jalur": "1-2-3-4-6-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                6,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-6",
+                "6-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Ulasan tidak dapat disimpan.\",\"tipe\":\"danger\",\"ke\":null}",
+                "rating: null"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.13
+        },
+        {
+            "id": "WB-5-P4",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Condition (semua benar) + BVA",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Rating 5 pada pesanan selesai",
+            "input": "pelanggan, rating=5, ulasan='  Enak  ', id_pesanan=38",
+            "expected": "Terima kasih atas ulasan Anda.; rating 5, ulasan \"Enak\"",
+            "jalur": "1-2-3-4-5-7-8-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                8,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-7",
+                "7-8",
+                "8-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Terima kasih atas ulasan Anda.\",\"tipe\":\"success\",\"ke\":null}",
+                "rating, ulasan: [\"5\",\"Enak\"]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.81
+        },
+        {
+            "id": "WB-5-P5",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Basis path (UPDATE 0 baris)",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Semua kondisi benar tetapi pesanan sudah diulas",
+            "input": "pelanggan, rating=4, id_pesanan=38 (rating 5)",
+            "expected": "Ulasan tidak dapat disimpan.; rating tetap 5",
+            "jalur": "1-2-3-4-5-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Ulasan tidak dapat disimpan.\",\"tipe\":\"danger\",\"ke\":null}",
+                "rating: 5"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.35
+        },
+        {
+            "id": "WB-5-B1",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "BVA (min sah)",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Rating 1 pada pesanan selesai lain",
+            "input": "pelanggan, rating=1, id_pesanan=39",
+            "expected": "Terima kasih atas ulasan Anda.; rating 1",
+            "jalur": "1-2-3-4-5-7-8-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                8,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-7",
+                "7-8",
+                "8-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Terima kasih atas ulasan Anda.\",\"tipe\":\"success\",\"ke\":null}",
+                "rating: 1"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.58
+        },
+        {
+            "id": "WB-5-K1",
+            "unit": "WB-5",
+            "uc": "UC-12",
+            "teknik": "Condition (C2 salah, input non-angka)",
+            "fungsi": "kelola_ulasan()",
+            "skenario": "Rating \"abc\" (di-cast menjadi 0)",
+            "input": "pelanggan, rating='abc', id_pesanan=39",
+            "expected": "Ulasan tidak dapat disimpan.",
+            "jalur": "1-2-3-6-7-9-10",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                6,
+                7,
+                9,
+                10
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-6",
+                "6-7",
+                "7-9",
+                "9-10"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Ulasan tidak dapat disimpan.\",\"tipe\":\"danger\",\"ke\":null}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.01
+        },
+        {
+            "id": "WB-6-P1",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path + condition (C1 salah)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Laporan tidak ada",
+            "input": "aksi=suspend, id_laporan=999999",
+            "expected": "Laporan tidak ditemukan atau sudah diproses.",
+            "jalur": "1-2-5-13-15-16",
+            "node_tercakup": [
+                1,
+                2,
+                5,
+                13,
+                15,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-5",
+                "5-13",
+                "13-15",
+                "15-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.21
+        },
+        {
+            "id": "WB-6-P2",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path + condition (C1 benar, C2 benar)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Tolak laporan",
+            "input": "aksi=tolak_laporan, id_laporan=5 (terlapor wb_driver)",
+            "expected": "Laporan ditolak.; status ditolak; wb_driver tetap aktif (commit)",
+            "jalur": "1-2-3-5-6-8-9-10-11-13-14-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                6,
+                8,
+                9,
+                10,
+                11,
+                13,
+                14,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-6",
+                "6-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-13",
+                "13-14",
+                "14-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan ditolak.\",\"tipe\":\"success\",\"ke\":null}",
+                "status laporan: ditolak",
+                "status wb_driver: aktif"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.88
+        },
+        {
+            "id": "WB-6-P3",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path + condition (C2 salah, C3 benar)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Suspend terlapor biasa 2 jam",
+            "input": "aksi=suspend, id_laporan=6 (terlapor wb_merchant2), jam=2",
+            "expected": "Laporan disetujui, akun terlapor disuspend.; suspend_sementara ~7200 detik; laporan diverifikasi (commit)",
+            "jalur": "1-2-3-4-5-6-7-8-9-10-11-13-14-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                13,
+                14,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-13",
+                "13-14",
+                "14-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan disetujui, akun terlapor disuspend.\",\"tipe\":\"success\",\"ke\":null}",
+                "status_akun: suspend_sementara",
+                "sisa detik: 7200",
+                "status laporan: diverifikasi"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1.18
+        },
+        {
+            "id": "WB-6-P4",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path + condition (C2 salah, C3 salah)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Sanksi terhadap admin ditolak",
+            "input": "aksi=ban, id_laporan=7 (terlapor wb_admin)",
+            "expected": "Laporan tidak ditemukan atau sudah diproses.; admin tetap aktif; laporan tetap menunggu",
+            "jalur": "1-2-3-4-5-13-15-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                13,
+                15,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-13",
+                "13-15",
+                "15-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}",
+                "status wb_admin: aktif",
+                "status laporan: menunggu"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.35
+        },
+        {
+            "id": "WB-6-P6",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path (injeksi kesalahan)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "ubah_sanksi() gagal di dalam transaksi -> rollback",
+            "input": "SET SESSION TRANSACTION READ ONLY; aksi=suspend, id_laporan=8 (terlapor wb_driver)",
+            "expected": "Laporan tidak ditemukan atau sudah diproses.; wb_driver tetap aktif; laporan tetap menunggu",
+            "jalur": "1-2-3-4-5-6-7-8-10-12-13-15-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                10,
+                12,
+                13,
+                15,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-10",
+                "10-12",
+                "12-13",
+                "13-15",
+                "15-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}",
+                "status wb_driver: aktif",
+                "status laporan: menunggu"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 8.56
+        },
+        {
+            "id": "WB-6-P7",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Basis path (injeksi kesalahan)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "UPDATE laporan gagal saat tolak -> rollback",
+            "input": "SET SESSION TRANSACTION READ ONLY; aksi=tolak_laporan, id_laporan=8",
+            "expected": "Laporan tidak ditemukan atau sudah diproses.; laporan tetap menunggu",
+            "jalur": "1-2-3-5-6-8-9-10-12-13-15-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                6,
+                8,
+                9,
+                10,
+                12,
+                13,
+                15,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-6",
+                "6-8",
+                "8-9",
+                "9-10",
+                "10-12",
+                "12-13",
+                "13-15",
+                "15-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}",
+                "status laporan: menunggu"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 4.89
+        },
+        {
+            "id": "WB-6-K1",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Condition (C1 benar, C2 benar; C3 tidak dievaluasi)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Tolak laporan terhadap admin tetap boleh",
+            "input": "aksi=tolak_laporan, id_laporan=7 (terlapor wb_admin)",
+            "expected": "Laporan ditolak.; status ditolak",
+            "jalur": "1-2-3-5-6-8-9-10-11-13-14-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                5,
+                6,
+                8,
+                9,
+                10,
+                11,
+                13,
+                14,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-5",
+                "5-6",
+                "6-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-13",
+                "13-14",
+                "14-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan ditolak.\",\"tipe\":\"success\",\"ke\":null}",
+                "status laporan: ditolak"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1.47
+        },
+        {
+            "id": "WB-6-K2",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Condition (aksi ban)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Ban terlapor biasa",
+            "input": "aksi=ban, id_laporan=9 (terlapor wb_suspend)",
+            "expected": "Laporan disetujui, akun terlapor diban permanen.; ban_permanen, suspend_sampai NULL",
+            "jalur": "1-2-3-4-5-6-7-8-9-10-11-13-14-16",
+            "node_tercakup": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                13,
+                14,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-3",
+                "3-4",
+                "4-5",
+                "5-6",
+                "6-7",
+                "7-8",
+                "8-9",
+                "9-10",
+                "10-11",
+                "11-13",
+                "13-14",
+                "14-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan disetujui, akun terlapor diban permanen.\",\"tipe\":\"success\",\"ke\":null}",
+                "status, suspend_sampai: [\"ban_permanen\",null]"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 1.55
+        },
+        {
+            "id": "WB-6-K3",
+            "unit": "WB-6",
+            "uc": "UC-14, UC-15",
+            "teknik": "Condition (C1 salah: sudah diproses)",
+            "fungsi": "verifikasi_laporan()",
+            "skenario": "Laporan yang sudah diproses diverifikasi lagi",
+            "input": "aksi=ban, id_laporan=6 (diverifikasi)",
+            "expected": "Laporan tidak ditemukan atau sudah diproses.; wb_merchant2 tetap suspend_sementara",
+            "jalur": "1-2-5-13-15-16",
+            "node_tercakup": [
+                1,
+                2,
+                5,
+                13,
+                15,
+                16
+            ],
+            "edge_tercakup": [
+                "1-2",
+                "2-5",
+                "5-13",
+                "13-15",
+                "15-16"
+            ],
+            "actual": [
+                "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}",
+                "status wb_merchant2: suspend_sementara"
+            ],
+            "status": "LULUS",
+            "durasi_ms": 0.38
+        }
+    ]
+}

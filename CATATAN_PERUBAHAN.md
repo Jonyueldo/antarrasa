@@ -381,3 +381,45 @@ Akun di `antarrasa_db` saat ini: admin `admin`, pelanggan `Eldo`/`samm`/`user`, 
 | 14 | Flash "Pesanan sudah diambil atau statusnya berubah." | Pelanggan | Buka Pesanan Saya di dua tab; di tab merchant klik Terima; di tab pelanggan yang lama klik Batalkan. |
 | 15 | Semua Pesanan admin dengan berbagai badge status | Admin | Login admin → Semua Pesanan. |
 | 16 | Struktur tabel `pesanan` setelah migrasi | — | phpMyAdmin → `antarrasa_db` → `pesanan` → Structure (kolom `status_pesanan`, `alasan_batal`). |
+
+---
+
+# Minggu 13 — Pengujian
+
+Software Testing and Validation: black box dan white box untuk seluruh program, dijalankan dengan cara yang sama seperti verifikasi minggu 11–12 (DB `antarrasa_uji`, salinan `git archive HEAD` + `php -S 127.0.0.1:8099`, curl dengan satu cookie jar per pengguna). Laporan lengkap ada di [`tests/hasil/HASIL_PENGUJIAN.md`](tests/hasil/HASIL_PENGUJIAN.md), dan cara menjalankannya di [`tests/README.md`](tests/README.md).
+
+| Commit | Isi |
+|---|---|
+| `71fa7a9` | DEF-01 — `halaman_login()`: `$peran !== null && isset(LABEL_PERAN[$peran])` (Deprecated PHP 8.5 dari log uji minggu 12) |
+| `b35aa8c` | Tugas 1 — `tests/lib_uji.php`, `siapkan_uji.php`, `bersihkan_uji.php`, `tests/README.md`, `tests/.htaccess` |
+| `ff0682a` | Tugas 2 — `tests/uji_blackbox.php` (BB-01..BB-48) + hasil putaran 1 |
+| `63d4aab` | Tugas 3 — `tests/uji_whitebox.php` (WB-1..WB-6) |
+| `0eb1d5e` | DEF-02 — katalog tidak menampilkan menu habis (`ambil_katalog()`, `index.php`) |
+| (commit ini) | Tugas 4 — `tests/buat_laporan.php`, `tests/hasil/*` (hasil JSON, laporan, log server, bukti baris), README, catatan ini |
+
+## M13-1. Hasil
+
+| Putaran | Commit | Black box | White box |
+|---|---|---|---|
+| 1 | `71fa7a9` | 46 / 48 lulus (BB-18, BB-20 gagal) | 63 / 63 lulus |
+| Regresi sesudah DEF-02 | `0eb1d5e` | **48 / 48** | **63 / 63** |
+
+- Total putaran akhir: **111 test case, 111 lulus (100%)**. Log PHP server (`error_reporting=-1`) kosong di kedua putaran, jadi tidak ada warning/notice/deprecated.
+- White box: V(G) = E − N + 2 = P + 1 di semua unit. Hasilnya: `proses_login` 5, `pesan_blokir` 3, `proses_pesanan_merchant` 5, `periksa_alasan` 3, `checkout` 9, `hitung_total_harga` 2, `kelola_ulasan` 5, `verifikasi_laporan` 8. Cakupan cabang 100% di setiap unit.
+- Perbedaan dengan perkiraan rencana uji: `checkout()` punya 9 jalur, bukan 4 (5 kondisi short-circuit di `$ok`, loop detail, rollback detail; 1 jalur infeasible). `verifikasi_laporan()` punya V(G) = 8 (6 jalur feasible dijalankan, termasuk 2 jalur rollback lewat injeksi `READ ONLY`; 2 infeasible). Penjelasannya ada di laporan bagian 3.
+- Data asli: jumlah baris `antarrasa_db` sebelum dan sesudah uji sama (pengguna 6, menu 2, pesanan 10, detail_pesanan 14, laporan 2). `antarrasa_uji` sudah di-DROP dan server dihentikan.
+
+## M13-2. Defect
+
+| ID | Ditemukan oleh | Masalah | Perbaikan |
+|---|---|---|---|
+| DEF-01 | Log uji minggu 12 | `halaman_login(null)` → *Deprecated: Using null as an array offset* (PHP 8.5) | `71fa7a9` |
+| DEF-02 | BB-18, BB-20 | Katalog tetap menampilkan menu `habis` (dengan badge "Habis"), padahal expected UC-05 hanya menampilkan `disetujui` + `tersedia` | `0eb1d5e`: filter `status_stok = 'tersedia'` di `ambil_katalog()`, hapus cabang badge yang menjadi kode mati di `index.php` |
+
+Perbedaan teks pesan antara rencana uji dan kode (galat username "4-50 karakter" digabung dengan galat nama/peran; galat lapor digabung dalam satu pesan) dicatat sebagai catatan test case, bukan defect.
+
+## M13-3. Catatan teknis
+- MySQL XAMPP sedang mati saat mulai, jadi dinyalakan sementara (`mysqld --standalone`). Apache tidak dinyalakan.
+- BB-36 memakai dua proses `php -S` (`:8099` dan `:8100`) karena satu `php -S` di Windows melayani request satu per satu. Hasilnya, 20/20 pasangan request benar-benar tumpang tindih dan setiap ulangan menghasilkan tepat satu pemenang.
+- White box `proses_login()` dijalankan lewat `php-cgi` dalam mode CGI, karena di CLI `headers_list()` selalu kosong. `$_SESSION` dan `Location` ditangkap dengan `register_shutdown_function`.
+- `sql_mode` MariaDB XAMPP tidak strict. Constraint FK dan CHECK tetap ditegakkan, dan keduanya dipakai sebagai injeksi kesalahan di WB-4a.

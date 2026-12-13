@@ -1,0 +1,1 @@
+(kosong: tidak ada warning/notice/deprecated/error PHP)

@@ -31,3 +31,8 @@ Akun yang diban atau masih disuspend ditolak saat login (dengan sisa waktu) dan 
 Prepared statement di seluruh query, `password_hash`, `htmlspecialchars` untuk output, token CSRF di semua form POST,
 cookie sesi `httponly` + `samesite`, `session_regenerate_id` saat masuk, validasi MIME & ukuran gambar dengan nama file acak,
 transisi status pesanan atomik (driver lain tidak bisa mengambil pesanan yang sudah diklaim).
+
+## Pengujian
+Pengujian black box (48 test case: EP, BVA, decision table, konkurensi, keamanan, kinerja) dan white box (basis path, condition, loop testing untuk 6 unit) ada di folder `tests/`.
+Semuanya berjalan pada database terpisah `antarrasa_uji` dan salinan kode, sehingga data asli tidak tersentuh.
+Cara menjalankan dan membersihkan: [`tests/README.md`](tests/README.md). Laporan hasil: [`tests/hasil/HASIL_PENGUJIAN.md`](tests/hasil/HASIL_PENGUJIAN.md).

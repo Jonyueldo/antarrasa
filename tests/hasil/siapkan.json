@@ -1,0 +1,76 @@
+{
+    "waktu": "2026-12-13 15:44:19",
+    "commit": "0eb1d5e",
+    "salinan": "C:\\Users\\kenne\\AppData\\Local\\Temp\\antarrasa_uji_kerja\\web",
+    "server": {
+        "8099": 33268,
+        "8100": 15220
+    },
+    "tabel": [
+        "detail_pesanan",
+        "laporan",
+        "menu",
+        "pengguna",
+        "pesanan"
+    ],
+    "akun": {
+        "admin_uji": {
+            "peran_diminta": "pelanggan",
+            "kode": 302,
+            "lokasi": "admin.php",
+            "id": 1,
+            "peran_db": "admin"
+        },
+        "pelanggan_uji": {
+            "peran_diminta": "pelanggan",
+            "kode": 302,
+            "lokasi": "index.php",
+            "id": 2,
+            "peran_db": "pelanggan"
+        },
+        "pelanggan_dua": {
+            "peran_diminta": "pelanggan",
+            "kode": 302,
+            "lokasi": "index.php",
+            "id": 3,
+            "peran_db": "pelanggan"
+        },
+        "merchant_uji": {
+            "peran_diminta": "merchant",
+            "kode": 302,
+            "lokasi": "merchant.php",
+            "id": 4,
+            "peran_db": "merchant"
+        },
+        "merchant_dua": {
+            "peran_diminta": "merchant",
+            "kode": 302,
+            "lokasi": "merchant.php",
+            "id": 5,
+            "peran_db": "merchant"
+        },
+        "driver_uji": {
+            "peran_diminta": "driver",
+            "kode": 302,
+            "lokasi": "riwayat.php",
+            "id": 6,
+            "peran_db": "driver"
+        },
+        "driver_dua": {
+            "peran_diminta": "driver",
+            "kode": 302,
+            "lokasi": "riwayat.php",
+            "id": 7,
+            "peran_db": "driver"
+        }
+    },
+    "lingkungan": {
+        "php": "8.5.12 (Windows, ZTS)",
+        "mariadb": "10.11.16-MariaDB",
+        "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
+        "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
+        "curl": "8.23.0",
+        "waktu": "2026-12-13 15:44:19",
+        "zona": "Asia/Jakarta"
+    }
+}
