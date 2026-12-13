@@ -1,15 +1,15 @@
 {
     "jenis": "black box",
-    "mulai": "2026-12-13 15:44:20",
-    "selesai": "2026-12-13 15:44:56",
-    "commit": "0eb1d5e",
+    "mulai": "2026-12-13 15:58:37",
+    "selesai": "2026-12-13 15:59:13",
+    "commit": "5b54ccd",
     "lingkungan": {
         "php": "8.5.12 (Windows, ZTS)",
         "mariadb": "10.11.16-MariaDB",
         "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
         "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
         "curl": "8.23.0",
-        "waktu": "2026-12-13 15:44:56",
+        "waktu": "2026-12-13 15:59:13",
         "zona": "Asia/Jakarta"
     },
     "ringkasan": {
@@ -32,7 +32,7 @@
                 "peran di DB: pelanggan"
             ],
             "status": "LULUS",
-            "durasi_ms": 387.41
+            "durasi_ms": 436.87
         },
         {
             "id": "BB-02",
@@ -48,7 +48,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 81.37
+            "durasi_ms": 62.93
         },
         {
             "id": "BB-03",
@@ -64,7 +64,7 @@
                 "50 karakter tersimpan: 1"
             ],
             "status": "LULUS",
-            "durasi_ms": 823.55
+            "durasi_ms": 993.02
         },
         {
             "id": "BB-04",
@@ -80,7 +80,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 124.58
+            "durasi_ms": 101.73
         },
         {
             "id": "BB-05",
@@ -96,7 +96,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 123.21
+            "durasi_ms": 60.83
         },
         {
             "id": "BB-06",
@@ -111,7 +111,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 124.98
+            "durasi_ms": 93.07
         },
         {
             "id": "BB-07",
@@ -126,7 +126,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 92.2
+            "durasi_ms": 60.98
         },
         {
             "id": "BB-08",
@@ -141,7 +141,7 @@
                 "jumlah pengguna bertambah: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 77.32
+            "durasi_ms": 110.27
         },
         {
             "id": "BB-09",
@@ -158,7 +158,7 @@
                 "jumlah admin: 1"
             ],
             "status": "LULUS",
-            "durasi_ms": 122.69
+            "durasi_ms": 80.65
         },
         {
             "id": "BB-10",
@@ -176,7 +176,7 @@
                 "jumlah admin di DB: 1"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.3
+            "durasi_ms": 0.51
         },
         {
             "id": "BB-11",
@@ -196,7 +196,7 @@
                 "admin_uji membuka admin.php: 200"
             ],
             "status": "LULUS",
-            "durasi_ms": 3174.32
+            "durasi_ms": 3452.75
         },
         {
             "id": "BB-12",
@@ -214,7 +214,7 @@
                 "username tidak terdaftar sesi (riwayat.php): login.php"
             ],
             "status": "LULUS",
-            "durasi_ms": 573.1
+            "durasi_ms": 583.55
         },
         {
             "id": "BB-13",
@@ -230,7 +230,7 @@
                 "sesi (merchant.php): login_merchant.php"
             ],
             "status": "LULUS",
-            "durasi_ms": 484.6
+            "durasi_ms": 560.75
         },
         {
             "id": "BB-14",
@@ -243,10 +243,10 @@
                 "pesan: Pengajuan menu dikirim dan menunggu persetujuan admin.",
                 "status_moderasi: menunggu_tambah",
                 "harga: 15000.00",
-                "berkas gambar tersimpan: uploads/menu/515a755fefb1c18693deec71.png"
+                "berkas gambar tersimpan: uploads/menu/3c85cab4985aaf79b99e6f2f.png"
             ],
             "status": "LULUS",
-            "durasi_ms": 110.47
+            "durasi_ms": 81.08
         },
         {
             "id": "BB-15",
@@ -262,7 +262,7 @@
                 "harga 1 tersimpan: 1.00"
             ],
             "status": "LULUS",
-            "durasi_ms": 168.21
+            "durasi_ms": 157.32
         },
         {
             "id": "BB-16",
@@ -279,7 +279,7 @@
                 "PNG tepat 2 MB: Pengajuan menu dikirim dan menunggu persetujuan admin."
             ],
             "status": "LULUS",
-            "durasi_ms": 2509.78
+            "durasi_ms": 2600.57
         },
         {
             "id": "BB-17",
@@ -297,7 +297,7 @@
                 "katalog memuat \"Menu Ubah Baru\": tidak"
             ],
             "status": "LULUS",
-            "durasi_ms": 142.78
+            "durasi_ms": 129.74
         },
         {
             "id": "BB-18",
@@ -312,7 +312,7 @@
                 "katalog memuat \"Menu Stok\": tidak"
             ],
             "status": "LULUS",
-            "durasi_ms": 142.82
+            "durasi_ms": 140.56
         },
         {
             "id": "BB-19",
@@ -335,7 +335,7 @@
                 "baris menu tersisa: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 491.2
+            "durasi_ms": 438.71
         },
         {
             "id": "BB-20",
@@ -352,7 +352,7 @@
                 "Soto Dua (merchant diban): tidak"
             ],
             "status": "LULUS",
-            "durasi_ms": 115.17
+            "durasi_ms": 88.03
         },
         {
             "id": "BB-21",
@@ -368,7 +368,7 @@
                 "jumlah=51 tersimpan: 50"
             ],
             "status": "LULUS",
-            "durasi_ms": 1228.2
+            "durasi_ms": 1023.62
         },
         {
             "id": "BB-22",
@@ -383,7 +383,7 @@
                 "isi keranjang: {\"4\":1}"
             ],
             "status": "LULUS",
-            "durasi_ms": 431.28
+            "durasi_ms": 318.86
         },
         {
             "id": "BB-23",
@@ -403,7 +403,7 @@
                 "keranjang sesudah checkout: []"
             ],
             "status": "LULUS",
-            "durasi_ms": 376.75
+            "durasi_ms": 285.99
         },
         {
             "id": "BB-24",
@@ -418,7 +418,7 @@
                 "pesanan baru: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 252.99
+            "durasi_ms": 285.96
         },
         {
             "id": "BB-25",
@@ -434,7 +434,7 @@
                 "pesanan/detail baru: [0,0]"
             ],
             "status": "LULUS",
-            "durasi_ms": 321.09
+            "durasi_ms": 370.99
         },
         {
             "id": "BB-26",
@@ -451,7 +451,7 @@
                 "status: menunggu_driver"
             ],
             "status": "LULUS",
-            "durasi_ms": 187.45
+            "durasi_ms": 236.75
         },
         {
             "id": "BB-27",
@@ -469,7 +469,7 @@
                 "panjang alasan_batal: 255"
             ],
             "status": "LULUS",
-            "durasi_ms": 536.79
+            "durasi_ms": 417.98
         },
         {
             "id": "BB-28",
@@ -484,7 +484,7 @@
                 "status: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 380.91
+            "durasi_ms": 469.16
         },
         {
             "id": "BB-29",
@@ -499,7 +499,7 @@
                 "status: diproses"
             ],
             "status": "LULUS",
-            "durasi_ms": 194.07
+            "durasi_ms": 160.65
         },
         {
             "id": "BB-30",
@@ -513,7 +513,7 @@
                 "status & alasan: [\"dibatalkan\",\"Salah pilih menu\"]"
             ],
             "status": "LULUS",
-            "durasi_ms": 360.65
+            "durasi_ms": 396.06
         },
         {
             "id": "BB-31",
@@ -529,7 +529,7 @@
                 "status pesanan baru: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 461.95
+            "durasi_ms": 460.22
         },
         {
             "id": "BB-32",
@@ -546,7 +546,7 @@
                 "pelanggan_dua: [6]"
             ],
             "status": "LULUS",
-            "durasi_ms": 416.97
+            "durasi_ms": 410.92
         },
         {
             "id": "BB-33",
@@ -560,14 +560,14 @@
                 "status/driver: [\"menuju_merchant\",6]",
                 "antar: Pesanan #1: Sedang Diantar.",
                 "status, lat, lng: [\"diantar\",\"-6.2000000\",\"106.8166667\"]",
-                "estimasi 15-30: 25",
+                "estimasi 15-30: 29",
                 "lokasi: Pesanan #1: Sedang Diantar.",
                 "lat, lng baru: [\"-6.2100000\",\"106.8200000\"]",
                 "selesai: Pesanan #1: Selesai.",
                 "status akhir: selesai"
             ],
             "status": "LULUS",
-            "durasi_ms": 279.31
+            "durasi_ms": 343.29
         },
         {
             "id": "BB-34",
@@ -578,17 +578,17 @@
             "expected": "kosong/tidak sah -> koordinat simulasi (-6.2..-6.18, 106.81..106.83); 90 disimpan; estimasi 15-30",
             "actual": [
                 "lat=\"\" status: diantar",
-                "lat=\"\" lat/lng simulasi: [\"-6.1836600\",\"106.8165400\"]",
-                "lat=\"\" estimasi 15-30: 26",
+                "lat=\"\" lat/lng simulasi: [\"-6.1862400\",\"106.8182000\"]",
+                "lat=\"\" estimasi 15-30: 24",
                 "lat=\"90\" status: diantar",
                 "lat=\"90\" lat/lng: [\"90.0000000\",\"106.8000000\"]",
-                "lat=\"90\" estimasi 15-30: 15",
+                "lat=\"90\" estimasi 15-30: 16",
                 "lat=\"90.0001\" status: diantar",
-                "lat=\"90.0001\" lat simulasi, lng tersimpan: [\"-6.1900200\",\"106.8000000\"]",
-                "lat=\"90.0001\" estimasi 15-30: 29"
+                "lat=\"90.0001\" lat simulasi, lng tersimpan: [\"-6.1889500\",\"106.8000000\"]",
+                "lat=\"90.0001\" estimasi 15-30: 26"
             ],
             "status": "LULUS",
-            "durasi_ms": 1664.76
+            "durasi_ms": 2023.31
         },
         {
             "id": "BB-35",
@@ -604,7 +604,7 @@
                 "id_driver/status: [6,\"menuju_merchant\"]"
             ],
             "status": "LULUS",
-            "durasi_ms": 557.42
+            "durasi_ms": 735.07
         },
         {
             "id": "BB-36",
@@ -619,27 +619,27 @@
                 "pemenang driver_uji/driver_dua: 9/11; request tumpang tindih: 20/20"
             ],
             "status": "LULUS",
-            "durasi_ms": 10729.06,
+            "durasi_ms": 11562.15,
             "rincian": [
-                "#11:driver_uji",
+                "#11:driver_dua",
                 "#12:driver_uji",
                 "#13:driver_uji",
                 "#14:driver_dua",
-                "#15:driver_dua",
+                "#15:driver_uji",
                 "#16:driver_dua",
-                "#17:driver_dua",
-                "#18:driver_uji",
+                "#17:driver_uji",
+                "#18:driver_dua",
                 "#19:driver_dua",
-                "#20:driver_uji",
-                "#21:driver_dua",
+                "#20:driver_dua",
+                "#21:driver_uji",
                 "#22:driver_dua",
-                "#23:driver_dua",
-                "#24:driver_uji",
+                "#23:driver_uji",
+                "#24:driver_dua",
                 "#25:driver_uji",
                 "#26:driver_uji",
                 "#27:driver_dua",
-                "#28:driver_dua",
-                "#29:driver_uji",
+                "#28:driver_uji",
+                "#29:driver_dua",
                 "#30:driver_dua"
             ]
         },
@@ -652,11 +652,11 @@
             "expected": "Kartu pesanan memuat posisi driver (data-lat/data-lng) dan estimasi tiba",
             "actual": [
                 "kartu pesanan ditemukan: ya",
-                "estimasi: Estimasi tiba ± 26 menit",
-                "posisi peta: data-lat=-6.1836600 data-lng=106.8165400"
+                "estimasi: Estimasi tiba ± 24 menit",
+                "posisi peta: data-lat=-6.1862400 data-lng=106.8182000"
             ],
             "status": "LULUS",
-            "durasi_ms": 56.39
+            "durasi_ms": 34.41
         },
         {
             "id": "BB-38",
@@ -675,7 +675,7 @@
                 "rating tersimpan: 5"
             ],
             "status": "LULUS",
-            "durasi_ms": 416.2
+            "durasi_ms": 410.85
         },
         {
             "id": "BB-39",
@@ -691,7 +691,7 @@
                 "rating pesanan diantar: NULL"
             ],
             "status": "LULUS",
-            "durasi_ms": 175.04
+            "durasi_ms": 188.68
         },
         {
             "id": "BB-40",
@@ -705,7 +705,7 @@
                 "laporan di DB: [\"6\",\"1\",\"menunggu\"]"
             ],
             "status": "LULUS",
-            "durasi_ms": 88.61
+            "durasi_ms": 93.56
         },
         {
             "id": "BB-41",
@@ -723,7 +723,7 @@
                 "laporan baru: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 308.23
+            "durasi_ms": 257.8
         },
         {
             "id": "BB-42",
@@ -742,7 +742,7 @@
                 "login ditolak: Akun Anda disuspend. Sisa waktu: 1 jam 0 menit."
             ],
             "status": "LULUS",
-            "durasi_ms": 615.57
+            "durasi_ms": 612.99
         },
         {
             "id": "BB-43",
@@ -762,7 +762,7 @@
                 "status merchant_dua tetap: ban_permanen"
             ],
             "status": "LULUS",
-            "durasi_ms": 815.96
+            "durasi_ms": 732.35
         },
         {
             "id": "BB-44",
@@ -781,7 +781,7 @@
                 "admin_uji tersisa: 1"
             ],
             "status": "LULUS",
-            "durasi_ms": 778.18
+            "durasi_ms": 689.4
         },
         {
             "id": "BB-45",
@@ -801,7 +801,7 @@
                 "pengguna baru: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 140.67
+            "durasi_ms": 176.19
         },
         {
             "id": "BB-46",
@@ -817,7 +817,7 @@
                 "merchant.php memuat \"Menu Saya\": tidak"
             ],
             "status": "LULUS",
-            "durasi_ms": 91.46
+            "durasi_ms": 76.02
         },
         {
             "id": "BB-47",
@@ -835,7 +835,7 @@
                 "katalog skrip mentah: tidak"
             ],
             "status": "LULUS",
-            "durasi_ms": 394.74
+            "durasi_ms": 176.28
         },
         {
             "id": "BB-48",
@@ -845,27 +845,27 @@
             "input": "GET index.php (pelanggan_uji), riwayat.php (admin_uji, semua pesanan), admin.php (admin_uji); 20x berurutan",
             "expected": "Rata-rata dan maksimum dicatat; target < 1000 ms",
             "actual": [
-                "index.php (pelanggan_uji): rata-rata 39.92 ms, maks 64.59 ms, min 18.8 ms",
-                "riwayat.php (admin_uji): rata-rata 49.24 ms, maks 62.05 ms, min 27.82 ms",
-                "admin.php (admin_uji): rata-rata 39.66 ms, maks 62.56 ms, min 14.49 ms"
+                "index.php (pelanggan_uji): rata-rata 32.61 ms, maks 49.34 ms, min 14.9 ms",
+                "riwayat.php (admin_uji): rata-rata 29.27 ms, maks 68.56 ms, min 12.4 ms",
+                "admin.php (admin_uji): rata-rata 25.35 ms, maks 37.59 ms, min 11.87 ms"
             ],
             "status": "LULUS",
-            "durasi_ms": 2794.79,
+            "durasi_ms": 2052.1,
             "ukuran": {
                 "index.php": {
-                    "rata_ms": 39.92,
-                    "maks_ms": 64.59,
-                    "min_ms": 18.8
+                    "rata_ms": 32.61,
+                    "maks_ms": 49.34,
+                    "min_ms": 14.9
                 },
                 "riwayat.php": {
-                    "rata_ms": 49.24,
-                    "maks_ms": 62.05,
-                    "min_ms": 27.82
+                    "rata_ms": 29.27,
+                    "maks_ms": 68.56,
+                    "min_ms": 12.4
                 },
                 "admin.php": {
-                    "rata_ms": 39.66,
-                    "maks_ms": 62.56,
-                    "min_ms": 14.49
+                    "rata_ms": 25.35,
+                    "maks_ms": 37.59,
+                    "min_ms": 11.87
                 }
             },
             "jumlah_pesanan_db": 30

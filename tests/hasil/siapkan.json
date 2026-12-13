@@ -1,10 +1,10 @@
 {
-    "waktu": "2026-12-13 15:44:19",
-    "commit": "0eb1d5e",
+    "waktu": "2026-12-13 15:48:10",
+    "commit": "5b54ccd",
     "salinan": "C:\\Users\\kenne\\AppData\\Local\\Temp\\antarrasa_uji_kerja\\web",
     "server": {
-        "8099": 33268,
-        "8100": 15220
+        "8099": 14820,
+        "8100": 21476
     },
     "tabel": [
         "detail_pesanan",
@@ -70,7 +70,7 @@
         "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
         "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
         "curl": "8.23.0",
-        "waktu": "2026-12-13 15:44:19",
+        "waktu": "2026-12-13 15:48:10",
         "zona": "Asia/Jakarta"
     }
 }

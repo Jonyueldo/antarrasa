@@ -1,15 +1,15 @@
 {
     "jenis": "white box",
-    "mulai": "2026-12-13 15:44:56",
-    "selesai": "2026-12-13 15:44:59",
-    "commit": "0eb1d5e",
+    "mulai": "2026-12-13 15:59:14",
+    "selesai": "2026-12-13 15:59:17",
+    "commit": "5b54ccd",
     "lingkungan": {
         "php": "8.5.12 (Windows, ZTS)",
         "mariadb": "10.11.16-MariaDB",
         "sql_mode": "NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION",
         "os": "Windows NT 10.0 build 26300 (Windows 11) (AMD64)",
         "curl": "8.23.0",
-        "waktu": "2026-12-13 15:44:59",
+        "waktu": "2026-12-13 15:59:17",
         "zona": "Asia/Jakarta"
     },
     "ringkasan": {
@@ -19,10 +19,10 @@
     },
     "peringatan_php": [],
     "error_log_kueri": [
-        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot add or update a child row: a foreign key constraint fails (`antarrasa_uji`.`pesanan`, CONSTRAINT `fk_pesanan_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE SET NULL)",
-        "[13-Dec-2026 15:44:59 Asia/Jakarta] CONSTRAINT `chk_jumlah` failed for `antarrasa_uji`.`detail_pesanan`",
-        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction",
-        "[13-Dec-2026 15:44:59 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction"
+        "[13-Dec-2026 15:59:17 Asia/Jakarta] Cannot add or update a child row: a foreign key constraint fails (`antarrasa_uji`.`pesanan`, CONSTRAINT `fk_pesanan_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE SET NULL)",
+        "[13-Dec-2026 15:59:17 Asia/Jakarta] CONSTRAINT `chk_jumlah` failed for `antarrasa_uji`.`detail_pesanan`",
+        "[13-Dec-2026 15:59:17 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction",
+        "[13-Dec-2026 15:59:17 Asia/Jakarta] Cannot execute statement in a READ ONLY transaction"
     ],
     "unit": {
         "WB-1": {
@@ -1111,7 +1111,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 147.03
+            "durasi_ms": 163.49
         },
         {
             "id": "WB-1-P2",
@@ -1143,7 +1143,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 392.75
+            "durasi_ms": 392.58
         },
         {
             "id": "WB-1-P3",
@@ -1177,7 +1177,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 409.96
+            "durasi_ms": 395.3
         },
         {
             "id": "WB-1-P4",
@@ -1213,7 +1213,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 395.01
+            "durasi_ms": 395.79
         },
         {
             "id": "WB-1-P5",
@@ -1250,7 +1250,7 @@
                 "$_SESSION[pengguna]: {\"id\":11,\"nama\":\"Wb pelanggan\",\"peran\":\"pelanggan\"}"
             ],
             "status": "LULUS",
-            "durasi_ms": 428.68
+            "durasi_ms": 435.37
         },
         {
             "id": "WB-1-K1",
@@ -1280,7 +1280,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 152.21
+            "durasi_ms": 181.76
         },
         {
             "id": "WB-1-K2",
@@ -1312,7 +1312,7 @@
                 "$_SESSION[pengguna]: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 409.95
+            "durasi_ms": 412.38
         },
         {
             "id": "WB-1-K3",
@@ -1347,7 +1347,7 @@
                 "peran sesi: admin"
             ],
             "status": "LULUS",
-            "durasi_ms": 428.88
+            "durasi_ms": 426.23
         },
         {
             "id": "WB-2-P1",
@@ -1401,7 +1401,7 @@
                 "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 30 menit."
             ],
             "status": "LULUS",
-            "durasi_ms": 0.01
+            "durasi_ms": 0.03
         },
         {
             "id": "WB-2-P3",
@@ -1430,7 +1430,7 @@
                 "kembali: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0
+            "durasi_ms": 0.01
         },
         {
             "id": "WB-2-B0",
@@ -1488,7 +1488,7 @@
                 "kembali: Akun Anda disuspend. Sisa waktu: 0 jam 1 menit."
             ],
             "status": "LULUS",
-            "durasi_ms": 0
+            "durasi_ms": 0.01
         },
         {
             "id": "WB-2-B59",
@@ -1688,7 +1688,7 @@
                 "kembali: Akun Anda disuspend. Sisa waktu: 1 jam 0 menit."
             ],
             "status": "LULUS",
-            "durasi_ms": 0.71
+            "durasi_ms": 1.04
         },
         {
             "id": "WB-3a-P1",
@@ -1714,7 +1714,7 @@
                 "status: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.17
+            "durasi_ms": 0.31
         },
         {
             "id": "WB-3a-P2",
@@ -1748,7 +1748,7 @@
                 "status: diproses"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.75
+            "durasi_ms": 1.14
         },
         {
             "id": "WB-3a-P3",
@@ -1782,7 +1782,7 @@
                 "status: diproses"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.45
+            "durasi_ms": 0.5
         },
         {
             "id": "WB-3a-P4",
@@ -1814,7 +1814,7 @@
                 "status: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.15
+            "durasi_ms": 0.14
         },
         {
             "id": "WB-3a-P5",
@@ -1850,7 +1850,7 @@
                 "status & alasan: [\"ditolak_merchant\",\"Bahan habis\"]"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.89
+            "durasi_ms": 0.88
         },
         {
             "id": "WB-3a-B256",
@@ -1882,7 +1882,7 @@
                 "status: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.15
+            "durasi_ms": 0.16
         },
         {
             "id": "WB-3a-B255",
@@ -1919,7 +1919,7 @@
                 "CHAR_LENGTH: 255"
             ],
             "status": "LULUS",
-            "durasi_ms": 1.04
+            "durasi_ms": 1.07
         },
         {
             "id": "WB-3a-X1",
@@ -1953,7 +1953,7 @@
                 "status: menunggu_merchant"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.33
+            "durasi_ms": 0.54
         },
         {
             "id": "WB-3a-X2",
@@ -1987,7 +1987,7 @@
                 "status: menunggu_driver"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.66
+            "durasi_ms": 1.94
         },
         {
             "id": "WB-3b-P1",
@@ -2039,7 +2039,7 @@
                 "kembali: {\"pesan\":\"Alasan maksimal 255 karakter.\",\"tipe\":\"danger\",\"ke\":null}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0
+            "durasi_ms": 0.01
         },
         {
             "id": "WB-3b-P3",
@@ -2121,7 +2121,7 @@
                 "kembali: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.01
+            "durasi_ms": 0.02
         },
         {
             "id": "WB-3b-M256",
@@ -2148,7 +2148,7 @@
                 "kembali: {\"pesan\":\"Alasan maksimal 255 karakter.\",\"tipe\":\"danger\",\"ke\":null}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0
+            "durasi_ms": 0.01
         },
         {
             "id": "WB-4a-P1",
@@ -2176,7 +2176,7 @@
                 "pesanan baru: 0"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.17
+            "durasi_ms": 0.37
         },
         {
             "id": "WB-4a-P2",
@@ -2213,7 +2213,7 @@
                 "keranjang tetap: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.34
+            "durasi_ms": 0.71
         },
         {
             "id": "WB-4a-P3",
@@ -2252,7 +2252,7 @@
                 "keranjang tetap: {\"12\":1,\"999999\":1}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.61
+            "durasi_ms": 1.27
         },
         {
             "id": "WB-4a-P4",
@@ -2293,7 +2293,7 @@
                 "keranjang tetap: {\"12\":1,\"15\":1}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.52
+            "durasi_ms": 2.36
         },
         {
             "id": "WB-4a-P5",
@@ -2336,7 +2336,7 @@
                 "keranjang tetap: {\"12\":1,\"14\":1}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.52
+            "durasi_ms": 2.12
         },
         {
             "id": "WB-4a-P6",
@@ -2381,7 +2381,7 @@
                 "keranjang tetap: {\"12\":1}"
             ],
             "status": "LULUS",
-            "durasi_ms": 3.06
+            "durasi_ms": 7.47
         },
         {
             "id": "WB-4a-P7",
@@ -2435,7 +2435,7 @@
                 "$_SESSION sesudah: []"
             ],
             "status": "LULUS",
-            "durasi_ms": 1.74
+            "durasi_ms": 4.77
         },
         {
             "id": "WB-4a-P8",
@@ -2487,7 +2487,7 @@
                 "keranjang tetap: {\"12\":0}"
             ],
             "status": "LULUS",
-            "durasi_ms": 2.47
+            "durasi_ms": 5.96
         },
         {
             "id": "WB-4b-L0",
@@ -2512,7 +2512,7 @@
                 "kembali: [[],0]"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.01
+            "durasi_ms": 0.02
         },
         {
             "id": "WB-4b-L1",
@@ -2569,7 +2569,7 @@
                 "total: 41000.0"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.02
+            "durasi_ms": 0.32
         },
         {
             "id": "WB-4b-L10",
@@ -2599,7 +2599,7 @@
                 "total: 385000.0"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.02
+            "durasi_ms": 0.05
         },
         {
             "id": "WB-5-P1",
@@ -2631,7 +2631,7 @@
                 "rating: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.23
+            "durasi_ms": 0.57
         },
         {
             "id": "WB-5-P2",
@@ -2665,7 +2665,7 @@
                 "rating: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.13
+            "durasi_ms": 0.29
         },
         {
             "id": "WB-5-P3",
@@ -2701,7 +2701,7 @@
                 "rating: null"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.13
+            "durasi_ms": 0.3
         },
         {
             "id": "WB-5-P4",
@@ -2737,7 +2737,7 @@
                 "rating, ulasan: [\"5\",\"Enak\"]"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.81
+            "durasi_ms": 1.6
         },
         {
             "id": "WB-5-P5",
@@ -2773,7 +2773,7 @@
                 "rating: 5"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.35
+            "durasi_ms": 1.09
         },
         {
             "id": "WB-5-B1",
@@ -2809,7 +2809,7 @@
                 "rating: 1"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.58
+            "durasi_ms": 0.94
         },
         {
             "id": "WB-5-K1",
@@ -2873,7 +2873,7 @@
                 "kembali: {\"pesan\":\"Laporan tidak ditemukan atau sudah diproses.\",\"tipe\":\"danger\",\"ke\":null}"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.21
+            "durasi_ms": 1.4
         },
         {
             "id": "WB-6-P2",
@@ -2918,7 +2918,7 @@
                 "status wb_driver: aktif"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.88
+            "durasi_ms": 3.53
         },
         {
             "id": "WB-6-P3",
@@ -2968,7 +2968,7 @@
                 "status laporan: diverifikasi"
             ],
             "status": "LULUS",
-            "durasi_ms": 1.18
+            "durasi_ms": 3.45
         },
         {
             "id": "WB-6-P4",
@@ -3005,7 +3005,7 @@
                 "status laporan: menunggu"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.35
+            "durasi_ms": 0.66
         },
         {
             "id": "WB-6-P6",
@@ -3052,7 +3052,7 @@
                 "status laporan: menunggu"
             ],
             "status": "LULUS",
-            "durasi_ms": 8.56
+            "durasi_ms": 5.62
         },
         {
             "id": "WB-6-P7",
@@ -3096,7 +3096,7 @@
                 "status laporan: menunggu"
             ],
             "status": "LULUS",
-            "durasi_ms": 4.89
+            "durasi_ms": 3.06
         },
         {
             "id": "WB-6-K1",
@@ -3140,7 +3140,7 @@
                 "status laporan: ditolak"
             ],
             "status": "LULUS",
-            "durasi_ms": 1.47
+            "durasi_ms": 2.37
         },
         {
             "id": "WB-6-K2",
@@ -3188,7 +3188,7 @@
                 "status, suspend_sampai: [\"ban_permanen\",null]"
             ],
             "status": "LULUS",
-            "durasi_ms": 1.55
+            "durasi_ms": 2.53
         },
         {
             "id": "WB-6-K3",
@@ -3220,7 +3220,7 @@
                 "status wb_merchant2: suspend_sementara"
             ],
             "status": "LULUS",
-            "durasi_ms": 0.38
+            "durasi_ms": 0.5
         }
     ]
 }

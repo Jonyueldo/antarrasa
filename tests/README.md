@@ -28,6 +28,8 @@ C:\xampp\php\php.exe tests\uji_whitebox.php    # WB-1..WB-6
 C:\xampp\php\php.exe tests\bersihkan_uji.php   # hentikan server, DROP antarrasa_uji, bandingkan antarrasa_db
 C:\xampp\php\php.exe tests\buat_laporan.php    # tulis tests\hasil\HASIL_PENGUJIAN.md
 ```
+Jangan menyalurkan keluaran `siapkan_uji.php` ke pipe (`| Tee-Object`, `| tail`). Di Windows, proses `php -S` yang dinyalakannya mewarisi handle stdout, sehingga pipe baru selesai setelah server dihentikan. Kalau perlu log, alihkan ke berkas (`> siapkan.log`).
+
 Urutannya penting: black box dijalankan pada DB yang baru disiapkan (test saling bergantung secara berurutan, misalnya pesanan BB-23 dipakai lagi di BB-26 dan BB-33). White box membuat datanya sendiri (akun berawalan `wb_`), jadi boleh dijalankan sebelum atau sesudah black box. Untuk mengulang, mulai lagi dari `siapkan_uji.php`.
 
 Akun data awal (semua dengan kata sandi `rahasia1`): `admin_uji` (akun pertama, otomatis admin), `pelanggan_uji`, `pelanggan_dua`, `merchant_uji`, `merchant_dua`, `driver_uji`, `driver_dua`.
